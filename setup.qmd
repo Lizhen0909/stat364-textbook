@@ -53,17 +53,27 @@ Intel Macs and Windows on ARM (for example, Snapdragon laptops) are not supporte
 
 You need **uv 0.13.9 or newer**. If you already have a newer uv, keep it. The commands below install 0.13.9; see the [official uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/) for other options.
 
-**macOS/Linux terminal:**
+Pick your operating system. The tabs on this page stay in sync, so you only need to choose once.
+
+::: {.panel-tabset group="os"}
+
+#### macOS / Linux
+
+In Terminal:
 
 ```bash
 curl -LsSf https://astral.sh/uv/0.13.9/install.sh | sh
 ```
 
-**Windows PowerShell:**
+#### Windows
+
+In PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/0.13.9/install.ps1 | iex"
 ```
+
+:::
 
 Restart your terminal, then check:
 
@@ -88,7 +98,9 @@ Unzipping creates a `stat364` folder:
 
 To do the same from a terminal instead:
 
-**macOS/Linux:**
+::: {.panel-tabset group="os"}
+
+#### macOS / Linux
 
 ```bash
 mkdir -p ~/courses
@@ -98,15 +110,19 @@ unzip stat364-env.zip
 cd stat364
 ```
 
-**Windows PowerShell:**
+#### Windows
+
+In PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\courses"
+mkdir -Force "$HOME\courses"
 cd "$HOME\courses"
-Invoke-WebRequest https://lizhen0909.github.io/stat364-textbook/downloads/stat364-env.zip -OutFile stat364-env.zip
-Expand-Archive stat364-env.zip -DestinationPath .
+curl.exe -LO https://lizhen0909.github.io/stat364-textbook/downloads/stat364-env.zip
+tar -xf stat364-env.zip
 cd stat364
 ```
+
+:::
 
 Keep your lab notebooks and assignments in this `stat364` folder so they use the course environment. Do not edit `pyproject.toml` or `uv.lock`.
 

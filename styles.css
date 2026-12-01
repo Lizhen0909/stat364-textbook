@@ -3,3 +3,46 @@ body { line-height: 1.7; }
 main.content { max-width: 900px; }
 h1, h2, h3 { line-height: 1.25; }
 .callout { margin-top: 1.5rem; margin-bottom: 1.5rem; }
+
+/* Tables: rounded frame, tinted header, light zebra rows. Theme variables keep light and dark modes readable. */
+main.content table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  font-size: 0.925rem;
+  line-height: 1.5;
+  margin: 1.25rem 0 1.75rem;
+}
+main.content table thead th {
+  background: rgba(var(--bs-primary-rgb), 0.12);
+  color: var(--bs-body-color);
+  font-weight: 600;
+  border-bottom: 2px solid rgba(var(--bs-primary-rgb), 0.35);
+  padding: 0.6rem 0.85rem;
+  text-align: left;
+  vertical-align: bottom;
+}
+main.content table tbody td {
+  color: var(--bs-body-color);
+  padding: 0.6rem 0.85rem;
+  vertical-align: top;
+  border-top: 1px solid var(--bs-border-color);
+  border-bottom: none;
+}
+main.content table tbody tr:first-child td { border-top: none; }
+main.content table tbody tr:nth-child(even) td { background: rgba(var(--bs-emphasis-color-rgb, 0, 0, 0), 0.025); }
+main.content table tbody tr:hover td { background: rgba(var(--bs-primary-rgb), 0.05); }
+main.content table tbody td:first-child { font-weight: 600; }
+main.content table code { white-space: nowrap; font-size: 0.875em; }
+
+/* Narrow screens: let wide tables scroll sideways instead of squeezing. */
+@media (max-width: 640px) {
+  main.content table { display: block; overflow-x: auto; }
+}
+
+/* OS tabs: a little room around the tab panels. */
+.panel-tabset { margin: 1rem 0 1.5rem; }
+.panel-tabset .tab-content { padding-top: 0.25rem; }
