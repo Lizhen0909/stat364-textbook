@@ -8,10 +8,86 @@ A **Python environment** is a self-contained folder that holds a Python interpre
 
 Your computer can hold many environments side by side. One project might use NumPy 1.26 and PyTorch 2.7, while another uses NumPy 2.3 and no PyTorch at all. Neither affects the other.
 
+```{=html}
+<figure class="diagram">
+<div class="diagram-scroll">
+<svg class="dg" viewBox="0 0 720 248" role="img" aria-labelledby="dg1-title dg1-desc">
+<title id="dg1-title">Separate Python environments on one computer</title>
+<desc id="dg1-desc">One computer holds the system Python and two project environments. The STAT 364 environment has Python 3.12, NumPy 1.26.4 and PyTorch 2.7.1; another project's environment has Python 3.14 and NumPy 2.3 without PyTorch. Each project imports only from its own environment.</desc>
+<rect class="frame" x="8" y="8" width="704" height="236" rx="12"/>
+<text class="title" x="26" y="36">Your computer</text>
+<rect class="box dashed" x="26" y="54" width="208" height="176" rx="10"/>
+<text class="title" x="42" y="82">System Python</text>
+<text class="muted" x="42" y="108">Part of the operating</text>
+<text class="muted" x="42" y="126">system, or installed</text>
+<text class="muted" x="42" y="144">long ago</text>
+<text class="small" x="42" y="214">Leave it alone</text>
+<rect class="accent" x="256" y="54" width="208" height="176" rx="10"/>
+<text class="title" x="272" y="82">stat364/.venv</text>
+<text class="mono" x="272" y="108">Python 3.12</text>
+<text class="mono" x="272" y="128">numpy 1.26.4</text>
+<text class="mono" x="272" y="148">torch 2.7.1</text>
+<text class="mono" x="272" y="168">transformers 4.52.4</text>
+<text class="small em" x="272" y="214">Used by course notebooks</text>
+<rect class="box" x="486" y="54" width="208" height="176" rx="10"/>
+<text class="title" x="502" y="82">other-project/.venv</text>
+<text class="mono" x="502" y="108">Python 3.14</text>
+<text class="mono" x="502" y="128">numpy 2.3.1</text>
+<text class="mono" x="502" y="148">pandas 2.3.0</text>
+<text class="muted" x="502" y="168">(no PyTorch)</text>
+<text class="small" x="502" y="214">Used by another class</text>
+</svg>
+</div>
+<figcaption>Each project imports packages only from its own environment, so different NumPy versions can live side by side.</figcaption>
+</figure>
+```
+
 Two files describe the STAT 364 environment:
 
 - `pyproject.toml` lists the packages the course needs, such as `torch==2.7.1` and `transformers==4.52.4`.
 - `uv.lock`, the **lockfile**, records the exact version of every package that gets installed, including the dependencies of those packages, for each supported operating system.
+
+```{=html}
+<figure class="diagram">
+<div class="diagram-scroll">
+<svg class="dg" viewBox="0 0 752 236" role="img" aria-labelledby="dg2-title dg2-desc">
+<title id="dg2-title">From package list to a working environment</title>
+<desc id="dg2-desc">pyproject.toml lists what the course needs. The teaching team runs uv lock to produce uv.lock, which records the exact version of every package for every operating system. Both files come in the zip you download. You run uv sync --locked to build .venv on your computer.</desc>
+<rect class="frame dashed" x="2" y="10" width="448" height="186" rx="12"/>
+<text class="muted" x="18" y="32">In stat364-env.zip</text>
+<rect class="box" x="18" y="48" width="150" height="128" rx="10"/>
+<text class="title mono" x="32" y="76">pyproject.toml</text>
+<text class="small" x="32" y="102">What the course</text>
+<text class="small" x="32" y="120">needs, such as</text>
+<text class="mono" x="32" y="142">torch==2.7.1</text>
+<text class="mono" x="32" y="162">gensim==4.3.3</text>
+<rect class="box" x="290" y="48" width="150" height="128" rx="10"/>
+<text class="title mono" x="304" y="76">uv.lock</text>
+<text class="small" x="304" y="102">Exact version of</text>
+<text class="small" x="304" y="120">every package,</text>
+<text class="small" x="304" y="138">including their</text>
+<text class="small" x="304" y="156">dependencies</text>
+<line class="line" x1="172" y1="112" x2="276" y2="112"/>
+<polygon class="head" points="286,112 274,106 274,118"/>
+<text class="mono" x="229" y="100" text-anchor="middle">uv lock</text>
+<text class="muted" x="229" y="134" text-anchor="middle">teaching</text>
+<text class="muted" x="229" y="150" text-anchor="middle">team</text>
+<rect class="accent" x="594" y="48" width="150" height="128" rx="10"/>
+<text class="title mono" x="608" y="76">.venv</text>
+<text class="small" x="608" y="102">The installed</text>
+<text class="small" x="608" y="120">packages on</text>
+<text class="small" x="608" y="138">your computer</text>
+<line class="line em-line" x1="444" y1="112" x2="580" y2="112"/>
+<polygon class="head em-head" points="590,112 578,106 578,118"/>
+<text class="mono em" x="517" y="100" text-anchor="middle">uv sync --locked</text>
+<text class="small em" x="517" y="134" text-anchor="middle">you run this</text>
+<text class="muted" x="669" y="200" text-anchor="middle">Used by uv run and</text>
+<text class="muted" x="669" y="218" text-anchor="middle">the STAT 364 kernel</text>
+</svg>
+</div>
+<figcaption>You never edit or regenerate the two files; you only build .venv from them.</figcaption>
+</figure>
+```
 
 ## Why we need one
 
@@ -42,6 +118,45 @@ You do not need to uninstall Conda, pyenv, or any other tool; they can stay on y
 | `apps` add-on | Retrieval and application examples: sentence-transformers, LangChain, Ollama integration | When a lab asks for it | Same as core |
 | `viz` add-on | Extra plotting and model visualization: seaborn, Plotly, UMAP, TensorBoard | When a lab asks for it | Same as core |
 | **GPU** | LoRA fine-tuning and 4-bit quantization | When a GPU lab asks for it | A course Linux machine with an NVIDIA GPU, or Google Colab with a GPU runtime |
+
+```{=html}
+<figure class="diagram">
+<div class="diagram-scroll">
+<svg class="dg" viewBox="0 0 720 272" role="img" aria-labelledby="dg3-title dg3-desc">
+<title id="dg3-title">STAT 364 environments</title>
+<desc id="dg3-desc">On your laptop, the core environment is installed now; the apps and viz add-ons sit on top of it and are installed only when a lab asks. On a GPU machine, either a course Linux server or Colab, the separate GPU environment can add a quantization add-on.</desc>
+<rect class="frame" x="8" y="8" width="430" height="256" rx="12"/>
+<text class="title" x="26" y="36">Your laptop</text>
+<text class="muted" x="26" y="56">Windows x64 · Linux x86-64 · Apple Silicon Mac</text>
+<rect class="optional" x="26" y="74" width="196" height="90" rx="10"/>
+<text class="title" x="40" y="100">apps add-on</text>
+<text class="small" x="40" y="122">Retrieval, LangChain,</text>
+<text class="small" x="40" y="140">Ollama integration</text>
+<text class="mono em" x="40" y="158">--group apps</text>
+<rect class="optional" x="232" y="74" width="188" height="90" rx="10"/>
+<text class="title" x="246" y="100">viz add-on</text>
+<text class="small" x="246" y="122">Extra plotting, UMAP,</text>
+<text class="small" x="246" y="140">TensorBoard</text>
+<text class="mono em" x="246" y="158">--group viz</text>
+<rect class="accent" x="26" y="176" width="394" height="72" rx="10"/>
+<text class="title" x="40" y="202">Core environment</text>
+<text class="mono em" x="406" y="202" text-anchor="end">uv sync --locked</text>
+<text class="small" x="40" y="226">Python 3.12, NumPy, PyTorch, Transformers, Gensim</text>
+<rect class="frame" x="456" y="8" width="256" height="256" rx="12"/>
+<text class="title" x="474" y="36">GPU machine</text>
+<text class="muted" x="474" y="56">Course Linux server or Colab</text>
+<rect class="optional" x="474" y="74" width="220" height="90" rx="10"/>
+<text class="title" x="488" y="100">quantization add-on</text>
+<text class="small" x="488" y="122">4-bit models</text>
+<text class="mono em" x="488" y="158">--group quantization</text>
+<rect class="accent" x="474" y="176" width="220" height="72" rx="10"/>
+<text class="title" x="488" y="202">GPU environment</text>
+<text class="small" x="488" y="226">PyTorch + CUDA 12.6, PEFT</text>
+</svg>
+</div>
+<figcaption>Solid boxes: install when you first need that machine. Dashed boxes: add only when a lab asks for them.</figcaption>
+</figure>
+```
 
 Every environment uses Python 3.12. The core environment runs PyTorch on the CPU on Windows and Linux, and can use the built-in GPU (MPS) on Apple Silicon Macs. You do not need a laptop GPU.
 
