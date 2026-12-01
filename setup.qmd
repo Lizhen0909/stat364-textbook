@@ -41,7 +41,7 @@ You do not need to uninstall Conda, pyenv, or any other tool; they can stay on y
 | **Core** | Embeddings, neural networks, small transformers, and the regular course notebooks | Now | Windows x64, Linux x86-64, Apple Silicon Mac |
 | `apps` add-on | Retrieval and application examples: sentence-transformers, LangChain, Ollama integration | When a lab asks for it | Same as core |
 | `viz` add-on | Extra plotting and model visualization: seaborn, Plotly, UMAP, TensorBoard | When a lab asks for it | Same as core |
-| **GPU** | LoRA fine-tuning and 4-bit quantization | When a GPU lab asks for it | A course Linux machine with an NVIDIA GPU |
+| **GPU** | LoRA fine-tuning and 4-bit quantization | When a GPU lab asks for it | A course Linux machine with an NVIDIA GPU, or Google Colab with a GPU runtime |
 
 Every environment uses Python 3.12. The core environment runs PyTorch on the CPU on Windows and Linux, and can use the built-in GPU (MPS) on Apple Silicon Macs. You do not need a laptop GPU.
 
@@ -175,7 +175,9 @@ The Ollama integration does not install the Ollama application or download any m
 
 ## GPU labs
 
-Skip this section until a lab tells you to use it. GPU labs run on a course Linux machine with an NVIDIA GPU, not on your laptop, and each GPU lab will say which machine to use. The GPU environment uses PyTorch 2.7.1 with CUDA 12.6, Accelerate, and PEFT.
+Skip this section until a lab tells you to use it. GPU labs run on a machine with an NVIDIA GPU, not on your laptop: either a course Linux machine or Google Colab. Each GPU lab will say which to use. The GPU environment uses PyTorch 2.7.1 with CUDA 12.6, Accelerate, and PEFT.
+
+### On a course GPU machine
 
 On that machine, download and unzip `stat364-env.zip` as in step 2, then from inside the `stat364` folder:
 
@@ -194,6 +196,45 @@ uv run --locked --project gpu --group quantization jupyter lab
 ```
 
 Select **Python (STAT 364 GPU)**, and work in the remote machine's VS Code or Jupyter session, not on your laptop.
+
+### On Google Colab
+
+Colab notebooks always run in Colab's own Python, so `uv sync` does not work there. Instead, you install the course's exact GPU package versions into Colab's Python. Do this at the start of every Colab session, because Colab resets when the session ends.
+
+1. In Colab, choose **Runtime → Change runtime type**, select a **GPU** (for example, T4), and save.
+2. Check the Python version. The course setup needs **Python 3.12**:
+
+    ```python
+    import sys
+    assert sys.version_info[:2] == (3, 12), f"Colab is running Python {sys.version.split()[0]}; the course GPU setup needs 3.12. Contact the teaching team."
+    ```
+
+3. Download the course files and install the GPU packages:
+
+    ```python
+    !curl -sLO https://lizhen0909.github.io/stat364-textbook/downloads/stat364-env.zip
+    !unzip -o -q stat364-env.zip
+    %cd /content/stat364
+    !pip install -q uv
+    !uv export --locked --project gpu --no-hashes --format requirements-txt -o gpu-req.txt
+    !uv pip install --system -r gpu-req.txt --extra-index-url https://download.pytorch.org/whl/cu126 --index-strategy unsafe-best-match
+    ```
+
+    For a lab that asks for 4-bit quantization, add `--group quantization` to the `uv export` line.
+
+4. Choose **Runtime → Restart session** so Colab loads the new package versions.
+5. Check the setup:
+
+    ```python
+    import sys
+    sys.path.insert(0, "/content/stat364")
+    from check_environment import check_environment
+    check_environment(gpu=True)  # add quantization=True if you installed it
+    ```
+
+    It ends with `PASS: your STAT 364 environment is ready.`
+
+The install replaces some of Colab's preinstalled packages, including PyTorch, with the course versions. Colab may warn about conflicts with packages the course does not use; you can ignore those warnings. The download is several GB and takes a few minutes. Save your notebooks to Google Drive, because files in `/content` are deleted when the session ends.
 
 ## Updating the environment
 
@@ -218,7 +259,8 @@ Add the same `--group` flags if you installed `apps` or `viz`, and restart your 
 | Lockfile mismatch | `pyproject.toml` or `uv.lock` was edited, or they come from different downloads; download the zip again and replace both |
 | An add-on package disappeared | Use the same `--group` flags when syncing and running |
 | No compatible PyTorch wheel | Check your operating system and processor; Intel Macs and Windows on ARM need a remote environment |
-| CUDA unavailable | Laptop environments run on the CPU or Apple GPU; use the GPU environment on the course GPU machine |
+| CUDA unavailable | Laptop environments run on the CPU or Apple GPU; use the GPU environment on the course GPU machine or a Colab GPU runtime |
+| Colab still shows old package versions | Restart the session (**Runtime → Restart session**) after installing |
 | A model or service is unavailable | Check the lab's instructions for downloads, network access, services, and credentials |
 
 When you ask for help, share the complete error message, your operating system, the output of `uv --version`, and the interpreter path printed by the check. Never share API keys.
