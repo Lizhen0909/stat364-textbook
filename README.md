@@ -1,58 +1,58 @@
 # STAT 364 textbook
 
-A Quarto book for Lizhen Shi's large language models course at Northwestern University.
+Quarto textbook and uv-managed course environments for Lizhen Shi's large language models course at Northwestern University.
 
-**Status:** initial scaffold. Chapter 1 contains a short runnable example. Chapters 2–8 are clearly marked outlines; the textbook is not complete.
+**Content status:** Chapter 1 is a short starter section. Chapters 2–8 remain outlines. The environment and setup guide are ready for the validation described in [ENVIRONMENT_VALIDATION.md](ENVIRONMENT_VALIDATION.md).
 
-## Edit and preview locally
+## Student setup
 
-Install [Quarto](https://quarto.org/docs/get-started/) and Python 3.12. Clone this repository and run these commands from its root:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-quarto preview
-```
-
-On Windows, activate with `.venv\Scripts\activate` instead.
-
-To build the entire book:
+Install **uv 0.13.9**, clone this repository, and run from its root:
 
 ```bash
-quarto render --to html
+uv sync --locked
+uv run --locked python scripts/check_environment.py
+uv run --locked python -m ipykernel install --user --name stat364 --display-name "Python (STAT 364)"
+uv run --locked jupyter lab
 ```
 
-Output goes to `_book/`, which is intentionally ignored by Git. This repository uses GitHub Actions, not the alternative `main /docs` publishing method.
+Select **Python (STAT 364)** and run `notebooks/00-environment-check.ipynb`.
 
-## Build checks and publishing
+See [Getting Started](https://lizhen0909.github.io/stat364-textbook/setup.html) or [its source](setup.qmd) for Windows/macOS/Linux instructions, optional groups, GPU setup, and troubleshooting. Python is restricted to 3.12; uv downloads it if needed. The root environment uses CPU PyTorch on Windows/Linux and the macOS build on Apple Silicon.
 
-Every push to `main` and pull request builds the book, executes the lightweight chapter code, and checks local HTML links. The resulting book is uploaded as an artifact.
+- `--group apps`: sentence-transformers, LangChain, Ollama integration
+- `--group viz`: additional visualization tools
+- `environments/gpu`: separate Linux NVIDIA project with its own lockfile; hardware validation required before use
 
-One-time website setup:
+Retain group flags on `uv run` commands to preserve optional packages. Do not edit lockfiles manually.
 
-1. Open [Settings → Pages](https://github.com/Lizhen0909/stat364-textbook/settings/pages).
-2. Under **Build and deployment**, choose **GitHub Actions** as the source.
-3. Open **Actions → Build and publish textbook → Run workflow**.
-4. Select `main`, check **Publish to GitHub Pages**, and run the workflow.
+## Preview and build the book
 
-After deployment succeeds, the book will be at https://Lizhen0909.github.io/stat364-textbook/.
+Install Quarto, then:
 
-Subsequent pushes run build checks. To update the public website, run the workflow again with the publish option selected. A build without that option does not deploy.
+```bash
+uv sync --locked --only-group book
+uv run --locked --only-group book quarto preview
+```
 
-## Files
+Full build and link check:
 
-- `_quarto.yml`: title, chapter ordering, navigation, and output settings
-- `index.qmd`: preface and tentative course schedule
-- `chapters/`: textbook chapters
-- `notebooks/`: downloadable companion notebooks
-- `project.qmd`: tentative final-project guide
-- `styles.css`: small readability adjustments
-- `requirements.txt`: lightweight build dependencies
-- `.github/workflows/publish.yml`: build checks and optional publishing
+```bash
+uv run --locked --only-group book quarto render --to html
+uv run --locked --only-group book python scripts/check_links.py
+```
 
-Use fenced `{python}` blocks for code executed at render time and fenced `python` blocks for display-only code. Keep GPU training and API-dependent experiments in companion notebooks instead of the website build.
+This book-only sync removes core-only packages from `.venv`; restore them with `uv sync --locked`. Output goes to ignored `_book/`. `pyproject.toml` and `uv.lock` replace the old, loosely constrained `requirements.txt`.
 
-## License
+## CI and publishing
+
+Pushes and pull requests render the book and run core smoke checks on Linux, Windows, and Apple Silicon macOS. Linux also checks the optional groups. These checks do not test actual GPU hardware or external model services.
+
+To publish: set **Settings → Pages → Source: GitHub Actions**, then open **Actions → Build and publish textbook → Run workflow**, select `main`, and check **Publish to GitHub Pages**. Publishing waits for environment checks and the book build. Pushes validate but do not deploy automatically.
+
+Website: https://lizhen0909.github.io/stat364-textbook/
+
+## Maintenance
+
+Keep Python/package changes separate from lesson changes where possible. Update the lockfile with uv, rerun environment checks and representative lessons, then commit configuration and lockfiles together. The migration preserves key STAT 359 direct dependency versions, not every transitive version. STAT 359 is unchanged. See [validation notes](ENVIRONMENT_VALIDATION.md) for rationale and limitations.
 
 No license has been selected yet.

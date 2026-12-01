@@ -1,0 +1,22 @@
+[project]
+name = "stat364-gpu-labs"
+version = "0.1.0"
+description = "Optional Linux NVIDIA environment; validate on course hardware before use"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+ "numpy==1.26.4", "torch==2.7.1", "transformers==4.52.4",
+ "datasets==3.6.0", "pyarrow==20.0.0", "accelerate==1.8.0", "peft==0.15.2",
+ "ipykernel>=6.29.5,<7", "jupyterlab>=4.4,<5",
+]
+[dependency-groups]
+quantization = ["bitsandbytes==0.46.0"]
+[tool.uv]
+package = false
+required-version = "==0.13.9"
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+[tool.uv.sources]
+torch = [{index = "pytorch-cu126"}]
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true

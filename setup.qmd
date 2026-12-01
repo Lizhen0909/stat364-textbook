@@ -1,0 +1,160 @@
+# Getting Started {.unnumbered}
+
+We use **uv 0.13.9**, **Python 3.12**, and a shared lockfile. Each student has a separate local environment with the same selected package versions. Do this setup before the first coding activity.
+
+## Choose your environment
+
+| Environment | Use | Supported target |
+|---|---|---|
+| Core (default) | Embeddings, neural networks, small transformers | Windows x64, Linux x86-64, Apple Silicon macOS |
+| Optional `apps` group | Retrieval and LangChain/Ollama examples | Same as core |
+| Optional `viz` group | Additional plotting and model visualization | Same as core |
+| Separate GPU project | LoRA and optional quantization | Linux x86-64 with an NVIDIA GPU and compatible driver |
+
+Intel Macs and Windows ARM are not targets of the locked PyTorch setup. Contact the teaching team for a remote environment rather than substituting package versions. CPU execution is sufficient for the initial examples; a laptop GPU is not required.
+
+## 1. Install uv
+
+Use the [official uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/). The course-tested uv version is **0.13.9**. The versioned installers below install uv, not the course packages.
+
+**macOS/Linux terminal:**
+
+```bash
+curl -LsSf https://astral.sh/uv/0.13.9/install.sh | sh
+```
+
+**Windows PowerShell:**
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/0.13.9/install.ps1 | iex"
+```
+
+Restart your terminal, then check:
+
+```bash
+uv --version
+```
+
+If another course environment is active, open a fresh terminal or deactivate it first. You do not need to uninstall Conda or change its global settings.
+
+## 2. Get the course files
+
+With [Git](https://git-scm.com/downloads) installed:
+
+```bash
+git clone https://github.com/Lizhen0909/stat364-textbook.git
+cd stat364-textbook
+uv sync --locked
+```
+
+If you already cloned the repository, use that copy. `uv sync --locked` creates `.venv`, installs the locked dependencies, and can download Python 3.12 if needed. The first installation requires internet access and may take several minutes. The lockfile fixes package versions; `.python-version` selects the Python 3.12 series, not an exact patch release.
+
+Do not run `uv lock` or upgrade packages to fix a course installation error. Report the error instead. `--locked` reports a mismatch between the configuration and lockfile rather than silently changing the lockfile.
+
+## 3. Verify installation
+
+From the repository root:
+
+```bash
+uv run --locked python scripts/check_environment.py
+```
+
+The check prints your interpreter, package versions, and compute device, then tests NumPy/PyTorch interoperability, a tiny transformer's forward/backward pass, and Gensim training. It downloads no pretrained models. A final `PASS` means these smoke checks passed, not that all future assignments have been tested.
+
+## 4. Set up VS Code and Jupyter
+
+Install the Python and Jupyter extensions in VS Code. Open the **repository folder**, then register a clearly named kernel:
+
+```bash
+uv run --locked python -m ipykernel install --user --name stat364 --display-name "Python (STAT 364)"
+```
+
+Open [the verification notebook](notebooks/00-environment-check.ipynb). In the notebook's top-right kernel selector, choose **Python (STAT 364)** and run all cells. The printed interpreter should be inside this repository's `.venv`.
+
+Alternatively, launch JupyterLab:
+
+```bash
+uv run --locked jupyter lab
+```
+
+Always select the course kernel. Register it again if you move the repository or recreate its environment. No manual environment activation is needed for `uv run` commands.
+
+## 5. Optional application and visualization labs
+
+Only install these when the relevant lab asks for them:
+
+```bash
+uv sync --locked --group apps
+uv run --locked --group apps python scripts/check_environment.py --apps
+uv run --locked --group apps jupyter lab
+```
+
+For visualization labs, replace `apps` with `viz` and `--apps` with `--viz`. For both groups:
+
+```bash
+uv sync --locked --group apps --group viz
+uv run --locked --group apps --group viz jupyter lab
+```
+
+Keep the same group flags on subsequent `uv run` commands. uv synchronizes the environment; a plain core command may remove optional packages. Restart the notebook kernel after changing dependencies.
+
+The Ollama Python integration does not install the Ollama application or download models. Labs will specify the external service, model, and any credentials separately.
+
+## GPU labs
+
+The independent `environments/gpu` project uses PyTorch 2.7.1 with CUDA 12.6 wheels, Accelerate, and PEFT. It is a **candidate GPU environment**, not a promise that every GCP image or GPU is compatible. The instructor must validate it on the designated course machine before assigning GPU labs. A lockfile does not install NVIDIA drivers or provide a GPU.
+
+On the designated Linux NVIDIA machine, from the repository root:
+
+```bash
+uv sync --locked --project environments/gpu
+uv run --locked --project environments/gpu python scripts/check_environment.py --gpu
+uv run --locked --project environments/gpu python -m ipykernel install --user --name stat364-gpu --display-name "Python (STAT 364 GPU)"
+```
+
+For a lab explicitly requiring 4-bit quantization:
+
+```bash
+uv sync --locked --project environments/gpu --group quantization
+uv run --locked --project environments/gpu --group quantization python scripts/check_environment.py --gpu --quantization
+uv run --locked --project environments/gpu --group quantization jupyter lab
+```
+
+Select **Python (STAT 364 GPU)**. Use the remote machine's VS Code/Jupyter session, not your laptop kernel. Do not install this project into the core `.venv`. Cloud provisioning and billing are separate from this installation guide.
+
+## Updating course files
+
+Save your work before pulling updates; resolve any Git conflicts rather than overwriting your notebooks.
+
+```bash
+git pull
+uv sync --locked
+```
+
+Include optional group flags if you need those groups. Restart your kernel after updates. Keep personal assignment work outside tracked textbook files unless the assignment directs otherwise.
+
+## Troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| `uv` not found | Restart the terminal and follow the installer's PATH instructions |
+| Unsupported uv version | Install the course-tested version listed above |
+| Import works in terminal but not notebook | Select the course kernel; inspect `sys.executable`; restart the kernel |
+| Lockfile mismatch | Pull the complete repository update; do not regenerate the lockfile |
+| Optional package disappeared | Include the same `--group` flags when syncing and running |
+| No compatible PyTorch wheel | Check operating system and architecture; Intel Mac/Windows ARM needs a remote option |
+| CUDA unavailable | Use the GPU project on the designated NVIDIA machine; core Linux/Windows is deliberately CPU-only |
+| Model/service unavailable | Check the lab's download, network, service, and credential requirements |
+
+Share the complete error, operating system, `uv --version`, and interpreter path with the teaching team. Do not include API keys.
+
+## Building this textbook (instructors)
+
+Install [Quarto](https://quarto.org/docs/get-started/). A lightweight environment uses the same locked NumPy version without installing PyTorch:
+
+```bash
+uv sync --locked --only-group book
+uv run --locked --only-group book quarto preview
+```
+
+Use `quarto render --to html` instead of `quarto preview` to build all chapters. These commands synchronize the same `.venv` to the book-only group; run `uv sync --locked` afterward to restore the student core environment. When later chapters execute PyTorch examples during rendering, update the publishing workflow to include the core dependencies.

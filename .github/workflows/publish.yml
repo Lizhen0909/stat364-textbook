@@ -25,25 +25,48 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v7
         with:
-          python-version: "3.12"
-          cache: pip
-      - name: Install Python dependencies
-        run: python -m pip install -r requirements.txt
+          version: "0.13.9"
+          enable-cache: true
+      - name: Install locked book dependencies
+        run: uv sync --locked --only-group book
       - uses: quarto-dev/quarto-actions/setup@v2
       - name: Render textbook and execute chapter examples
-        run: quarto render --to html
+        run: uv run --locked --only-group book quarto render --to html
       - name: Check local links and resources
-        run: python scripts/check_links.py
+        run: uv run --locked --only-group book python scripts/check_links.py
       - name: Upload rendered book
         uses: actions/upload-pages-artifact@v3
         with:
           path: _book
 
+  environment-checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-14]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.9"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --locked python scripts/check_environment.py
+      - run: uv run --locked python scripts/check_notebook.py
+      - name: Test optional groups on Linux
+        if: runner.os == 'Linux'
+        run: uv run --locked --group apps --group viz python scripts/check_environment.py --apps --viz
+      - name: Check GPU lockfile consistency (no GPU installation)
+        if: runner.os == 'Linux'
+        run: uv lock --check --project environments/gpu
+
   deploy:
     if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [build, environment-checks]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

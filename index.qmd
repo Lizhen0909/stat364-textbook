@@ -13,6 +13,8 @@ This is an initial course-book scaffold. Chapter 1 contains a short worked examp
 
 Readers should be comfortable with Python, basic probability, vectors and matrices, and introductory machine learning. Neural network foundations are reviewed before attention and transformers.
 
+Start with the [Getting Started guide](setup.qmd) to install and verify the course environment.
+
 ## How to use the book
 
 Read the explanations, work through the mathematical examples, and then modify the accompanying code. Distinguish what an experiment demonstrates from what it leaves unresolved.
