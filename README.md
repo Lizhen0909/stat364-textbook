@@ -6,24 +6,22 @@ Quarto textbook and uv-managed course environments for Lizhen Shi's large langua
 
 ## Student setup
 
-Install **uv 0.13.9 or newer**, clone this repository, and run from its root:
+Students do not clone this repository. Each book build runs `scripts/build_student_kit.py` (a Quarto post-render step), which packages the student files into `_book/downloads/stat364-env.zip`:
 
-```bash
-uv sync --locked
-uv run --locked python scripts/check_environment.py
-uv run --locked python -m ipykernel install --user --name stat364 --display-name "Python (STAT 364)"
-uv run --locked jupyter lab
-```
+| In the zip | Source in this repository |
+|---|---|
+| `stat364/pyproject.toml`, `uv.lock`, `.python-version` | Root files |
+| `stat364/check_environment.py` | `scripts/check_environment.py` |
+| `stat364/00-environment-check.ipynb` | `notebooks/00-environment-check.ipynb` |
+| `stat364/gpu/` | `environments/gpu/` |
 
-Select **Python (STAT 364)** and run `notebooks/00-environment-check.ipynb`.
-
-See [Getting Started](https://lizhen0909.github.io/stat364-textbook/setup.html) or [its source](setup.qmd) for Windows/macOS/Linux instructions, optional groups, GPU setup, and troubleshooting. Python is restricted to 3.12; uv downloads it if needed. The root environment uses CPU PyTorch on Windows/Linux and the macOS build on Apple Silicon.
+The published zip is at https://lizhen0909.github.io/stat364-textbook/downloads/stat364-env.zip, and the [Getting Started](setup.qmd) page links to it. Students unzip it, run `uv sync --locked` inside the `stat364` folder, and run `uv run --locked python check_environment.py`. When the environment changes, push the updated lockfile, let the site republish, and tell students to download the zip again.
 
 - `--group apps`: sentence-transformers, LangChain, Ollama integration
 - `--group viz`: additional visualization tools
 - `environments/gpu`: separate Linux NVIDIA project with its own lockfile; hardware validation required before use
 
-Retain group flags on `uv run` commands to preserve optional packages. Do not edit lockfiles manually.
+To test locally from this repository instead, run `uv sync --locked` and `uv run --locked python scripts/check_environment.py` from the root. Do not edit lockfiles manually.
 
 ## Preview and build the book
 
@@ -41,7 +39,7 @@ uv run --locked --only-group book quarto render --to html
 uv run --locked --only-group book python scripts/check_links.py
 ```
 
-This book-only sync removes core-only packages from `.venv`; restore them with `uv sync --locked`. Output goes to ignored `_book/`. `pyproject.toml` and `uv.lock` replace the old, loosely constrained `requirements.txt`.
+This book-only sync removes core-only packages from `.venv`; restore them with `uv sync --locked`. Output goes to ignored `_book/`. When later chapters execute PyTorch examples during rendering, update the publishing workflow to include the core dependencies. `pyproject.toml` and `uv.lock` replace the old, loosely constrained `requirements.txt`.
 
 ## CI and publishing
 

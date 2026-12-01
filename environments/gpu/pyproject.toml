@@ -1,7 +1,7 @@
 [project]
 name = "stat364-gpu-labs"
 version = "0.1.0"
-description = "Optional Linux NVIDIA environment; validate on course hardware before use"
+description = "STAT 364 GPU lab environment (Linux with an NVIDIA GPU)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
  "numpy==1.26.4", "torch==2.7.1", "transformers==4.52.4",

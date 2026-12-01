@@ -1,21 +1,57 @@
 # Getting Started {.unnumbered}
 
-We use **uv 0.13.9 or newer**, **Python 3.12**, and a shared lockfile. Each student has a separate local environment with the same selected package versions. Do this setup before the first coding activity.
+This chapter explains what a Python environment is and why you need one, compares the common tools for managing environments, describes the environments used in STAT 364, and then walks you through setting yours up. Finish the setup before the first coding activity.
 
-## Choose your environment
+## What is a Python environment?
 
-| Environment | Use | Supported target |
+A **Python environment** is a self-contained folder that holds a Python interpreter and a set of installed packages, each at a specific version. When you run `python` or start a notebook kernel, the environment decides which Python version runs and which version of each package `import` loads.
+
+Your computer can hold many environments side by side. One project might use NumPy 1.26 and PyTorch 2.7, while another uses NumPy 2.3 and no PyTorch at all. Neither affects the other.
+
+Two files describe the STAT 364 environment:
+
+- `pyproject.toml` lists the packages the course needs, such as `torch==2.7.1` and `transformers==4.52.4`.
+- `uv.lock`, the **lockfile**, records the exact version of every package that gets installed, including the dependencies of those packages, for each supported operating system.
+
+## Why we need one
+
+- **Reproducibility.** Code from class should behave the same on your laptop, your classmates' laptops, and the teaching team's machines. That only happens when everyone has the same package versions.
+- **Isolation.** Course packages cannot break your other projects, and installing something for another class cannot break this one. You also never modify the Python that came with your operating system.
+- **Compatibility.** Packages depend on each other. For example, Gensim 4.3.3 requires NumPy older than 2.0, and PyTorch must match your operating system and hardware. Finding a set of versions that all work together is hard to do by hand; the lockfile records one that does.
+- **Easy recovery.** If an environment breaks, you can delete it and rebuild it from the lockfile in a few minutes.
+
+## Tools for managing environments
+
+| Tool | What it does | Trade-offs |
 |---|---|---|
-| Core (default) | Embeddings, neural networks, small transformers | Windows x64, Linux x86-64, Apple Silicon macOS |
-| Optional `apps` group | Retrieval and LangChain/Ollama examples | Same as core |
-| Optional `viz` group | Additional plotting and model visualization | Same as core |
-| Separate GPU project | LoRA and optional quantization | Linux x86-64 with an NVIDIA GPU and compatible driver |
+| `venv` + `pip` | Built into Python. `venv` creates an environment; `pip` installs packages into it | No lockfile by default, and you must install the right Python version yourself |
+| Conda (or Mamba) | Creates environments with their own Python and non-Python libraries | Popular in data science, but solving can be slow, and mixing Conda and `pip` packages can cause conflicts |
+| pyenv | Installs and switches between Python versions | Manages only Python versions, not packages |
+| Poetry | Manages project dependencies and a lockfile in `pyproject.toml` | Does not install Python itself |
+| **uv** | Installs Python, creates environments, resolves and locks dependencies, and runs commands | Very fast; one tool covers what `pip`, `venv`, pyenv, and Poetry do separately |
 
-Intel Macs and Windows ARM are not targets of the locked PyTorch setup. Contact the teaching team for a remote environment rather than substituting package versions. CPU execution is sufficient for the initial examples; a laptop GPU is not required.
+**STAT 364 uses uv.** One tool installs Python 3.12, creates the environment, and installs the exact locked package versions, in the same way on macOS, Windows, and Linux.
 
-## 1. Install uv
+You do not need to uninstall Conda, pyenv, or any other tool; they can stay on your computer. Just make sure no Conda or other environment is active when you run the course commands (open a fresh terminal, or run `conda deactivate`).
 
-Use the [official uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/). The course requires **uv 0.13.9 or newer**; 0.13.9 is the version tested in CI. If you already have a newer uv, keep it. The versioned installers below install exactly 0.13.9 — they install uv, not the course packages.
+## Environments for this course
+
+| Environment | What it is for | When to install | Runs on |
+|---|---|---|---|
+| **Core** | Embeddings, neural networks, small transformers, and the regular course notebooks | Now | Windows x64, Linux x86-64, Apple Silicon Mac |
+| `apps` add-on | Retrieval and application examples: sentence-transformers, LangChain, Ollama integration | When a lab asks for it | Same as core |
+| `viz` add-on | Extra plotting and model visualization: seaborn, Plotly, UMAP, TensorBoard | When a lab asks for it | Same as core |
+| **GPU** | LoRA fine-tuning and 4-bit quantization | When a GPU lab asks for it | A course Linux machine with an NVIDIA GPU |
+
+Every environment uses Python 3.12. The core environment runs PyTorch on the CPU on Windows and Linux, and can use the built-in GPU (MPS) on Apple Silicon Macs. You do not need a laptop GPU.
+
+Intel Macs and Windows on ARM (for example, Snapdragon laptops) are not supported by the course's PyTorch setup. If you have one, contact the teaching team for a remote environment instead of trying different package versions.
+
+## Set up the course environment
+
+### 1. Install uv
+
+You need **uv 0.13.9 or newer**. If you already have a newer uv, keep it. The commands below install 0.13.9; see the [official uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/) for other options.
 
 **macOS/Linux terminal:**
 
@@ -35,126 +71,154 @@ Restart your terminal, then check:
 uv --version
 ```
 
-If another course environment is active, open a fresh terminal or deactivate it first. You do not need to uninstall Conda or change its global settings.
+### 2. Download the course environment files
 
-## 2. Get the course files
+Download **[stat364-env.zip](downloads/stat364-env.zip)** and unzip it into a plain folder that is **not** synced by iCloud, OneDrive, or Dropbox, such as a `courses` folder in your home folder. On many Macs, Desktop and Documents sync to iCloud, and on many Windows laptops they sync to OneDrive. An environment contains thousands of files, and syncing them causes slow or broken installs.
 
-With [Git](https://git-scm.com/downloads) installed:
+Unzipping creates a `stat364` folder:
+
+| File | Purpose |
+|---|---|
+| `pyproject.toml` | Packages the course needs |
+| `uv.lock` | Exact versions of every package |
+| `.python-version` | Selects Python 3.12 (hidden by default on macOS and Linux) |
+| `check_environment.py` | Checks that your setup works |
+| `00-environment-check.ipynb` | The same check, as a notebook |
+| `gpu/` | The GPU lab environment; use it only when a GPU lab asks |
+
+To do the same from a terminal instead:
+
+**macOS/Linux:**
 
 ```bash
-git clone https://github.com/Lizhen0909/stat364-textbook.git
-cd stat364-textbook
+mkdir -p ~/courses
+cd ~/courses
+curl -LO https://lizhen0909.github.io/stat364-textbook/downloads/stat364-env.zip
+unzip stat364-env.zip
+cd stat364
+```
+
+**Windows PowerShell:**
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\courses"
+cd "$HOME\courses"
+Invoke-WebRequest https://lizhen0909.github.io/stat364-textbook/downloads/stat364-env.zip -OutFile stat364-env.zip
+Expand-Archive stat364-env.zip -DestinationPath .
+cd stat364
+```
+
+Keep your lab notebooks and assignments in this `stat364` folder so they use the course environment. Do not edit `pyproject.toml` or `uv.lock`.
+
+### 3. Create the environment
+
+From inside the `stat364` folder:
+
+```bash
 uv sync --locked
 ```
 
-If you already cloned the repository, use that copy. `uv sync --locked` creates `.venv`, installs the locked dependencies, and can download Python 3.12 if needed. The first installation requires internet access and may take several minutes. The lockfile fixes package versions; `.python-version` selects the Python 3.12 series, not an exact patch release.
+This creates a `.venv` folder, downloads Python 3.12 if needed, and installs the locked package versions. The first run needs internet access and may take several minutes.
 
-Do not run `uv lock` or upgrade packages to fix a course installation error. Report the error instead. `--locked` reports a mismatch between the configuration and lockfile rather than silently changing the lockfile.
+Do not run `uv lock`, `uv add`, or `pip install` to fix an installation error. Report the error to the teaching team instead. The `--locked` flag makes uv stop with an error if `pyproject.toml` and `uv.lock` disagree, rather than quietly changing your versions.
 
-## 3. Verify installation
+### 4. Verify the installation
 
-From the repository root:
+From inside the `stat364` folder:
 
 ```bash
-uv run --locked python scripts/check_environment.py
+uv run --locked python check_environment.py
 ```
 
-The check prints your interpreter, package versions, and compute device, then tests NumPy/PyTorch interoperability, a tiny transformer's forward/backward pass, and Gensim training. It downloads no pretrained models. A final `PASS` means these smoke checks passed, not that all future assignments have been tested.
+The check prints your Python version, package versions, and compute device, then runs a few small tests: NumPy and PyTorch working together, a tiny transformer training step, and a tiny word-embedding model. It downloads no models. It ends with `PASS: your STAT 364 environment is ready.`
 
-## 4. Set up VS Code and Jupyter
+You never need to activate the environment by hand: `uv run` always uses the `.venv` in the current folder.
 
-Install the Python and Jupyter extensions in VS Code. Open the **repository folder**, then register a clearly named kernel:
+### 5. Set up VS Code and Jupyter
+
+Register the environment as a Jupyter kernel with a clear name:
 
 ```bash
 uv run --locked python -m ipykernel install --user --name stat364 --display-name "Python (STAT 364)"
 ```
 
-Open [the verification notebook](notebooks/00-environment-check.ipynb). In the notebook's top-right kernel selector, choose **Python (STAT 364)** and run all cells. The printed interpreter should be inside this repository's `.venv`.
+In VS Code, install the Python and Jupyter extensions, then open the **`stat364` folder** (File → Open Folder). Open `00-environment-check.ipynb`, choose **Python (STAT 364)** in the kernel selector at the top right, and run all cells. The printed interpreter path should end inside `stat364/.venv`.
 
-Alternatively, launch JupyterLab:
+To use JupyterLab in the browser instead:
 
 ```bash
 uv run --locked jupyter lab
 ```
 
-Always select the course kernel. Register it again if you move the repository or recreate its environment. No manual environment activation is needed for `uv run` commands.
+Always select the **Python (STAT 364)** kernel. If you move the `stat364` folder or delete `.venv`, run `uv sync --locked` and the kernel registration command again.
 
-## 5. Optional application and visualization labs
+### 6. Optional add-ons
 
-Only install these when the relevant lab asks for them:
+Install these only when a lab asks for them. For the `apps` add-on:
 
 ```bash
 uv sync --locked --group apps
-uv run --locked --group apps python scripts/check_environment.py --apps
+uv run --locked --group apps python check_environment.py --apps
 uv run --locked --group apps jupyter lab
 ```
 
-For visualization labs, replace `apps` with `viz` and `--apps` with `--viz`. For both groups:
+For the `viz` add-on, replace `apps` with `viz` and `--apps` with `--viz`. For both:
 
 ```bash
 uv sync --locked --group apps --group viz
 uv run --locked --group apps --group viz jupyter lab
 ```
 
-Keep the same group flags on subsequent `uv run` commands. uv synchronizes the environment; a plain core command may remove optional packages. Restart the notebook kernel after changing dependencies.
+A plain `uv sync --locked` (without the group flags) removes add-on packages, so repeat the same `--group` flags whenever you sync. `uv run` does not remove packages, but keep the flags on it too so the add-ons stay installed if uv needs to update the environment. Restart the notebook kernel after changing packages.
 
-The Ollama Python integration does not install the Ollama application or download models. Labs will specify the external service, model, and any credentials separately.
+The Ollama integration does not install the Ollama application or download any models. Labs that use it will explain what else you need.
 
 ## GPU labs
 
-The independent `environments/gpu` project uses PyTorch 2.7.1 with CUDA 12.6 wheels, Accelerate, and PEFT. It is a **candidate GPU environment**, not a promise that every GCP image or GPU is compatible. The instructor must validate it on the designated course machine before assigning GPU labs. A lockfile does not install NVIDIA drivers or provide a GPU.
+Skip this section until a lab tells you to use it. GPU labs run on a course Linux machine with an NVIDIA GPU, not on your laptop, and each GPU lab will say which machine to use. The GPU environment uses PyTorch 2.7.1 with CUDA 12.6, Accelerate, and PEFT.
 
-On the designated Linux NVIDIA machine, from the repository root:
+On that machine, download and unzip `stat364-env.zip` as in step 2, then from inside the `stat364` folder:
 
 ```bash
-uv sync --locked --project environments/gpu
-uv run --locked --project environments/gpu python scripts/check_environment.py --gpu
-uv run --locked --project environments/gpu python -m ipykernel install --user --name stat364-gpu --display-name "Python (STAT 364 GPU)"
+uv sync --locked --project gpu
+uv run --locked --project gpu python check_environment.py --gpu
+uv run --locked --project gpu python -m ipykernel install --user --name stat364-gpu --display-name "Python (STAT 364 GPU)"
 ```
 
-For a lab explicitly requiring 4-bit quantization:
+For a lab that asks for 4-bit quantization:
 
 ```bash
-uv sync --locked --project environments/gpu --group quantization
-uv run --locked --project environments/gpu --group quantization python scripts/check_environment.py --gpu --quantization
-uv run --locked --project environments/gpu --group quantization jupyter lab
+uv sync --locked --project gpu --group quantization
+uv run --locked --project gpu --group quantization python check_environment.py --gpu --quantization
+uv run --locked --project gpu --group quantization jupyter lab
 ```
 
-Select **Python (STAT 364 GPU)**. Use the remote machine's VS Code/Jupyter session, not your laptop kernel. Do not install this project into the core `.venv`. Cloud provisioning and billing are separate from this installation guide.
+Select **Python (STAT 364 GPU)**, and work in the remote machine's VS Code or Jupyter session, not on your laptop.
 
-## Updating course files
+## Updating the environment
 
-Save your work before pulling updates; resolve any Git conflicts rather than overwriting your notebooks.
+If the teaching team announces an environment update, download the new `stat364-env.zip` and replace `pyproject.toml`, `uv.lock`, and the `gpu` folder in your `stat364` folder. Your notebooks are not in the zip, so they are not affected. Then run:
 
 ```bash
-git pull
 uv sync --locked
 ```
 
-Include optional group flags if you need those groups. Restart your kernel after updates. Keep personal assignment work outside tracked textbook files unless the assignment directs otherwise.
+Add the same `--group` flags if you installed `apps` or `viz`, and restart your notebook kernel.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 |---|---|
 | `uv` not found | Restart the terminal and follow the installer's PATH instructions |
-| Unsupported uv version | Install the course-tested version listed above |
-| Import works in terminal but not notebook | Select the course kernel; inspect `sys.executable`; restart the kernel |
-| Lockfile mismatch | Pull the complete repository update; do not regenerate the lockfile |
-| Optional package disappeared | Include the same `--group` flags when syncing and running |
-| No compatible PyTorch wheel | Check operating system and architecture; Intel Mac/Windows ARM needs a remote option |
-| CUDA unavailable | Use the GPU project on the designated NVIDIA machine; core Linux/Windows is deliberately CPU-only |
-| Model/service unavailable | Check the lab's download, network, service, and credential requirements |
+| Unsupported uv version | Your uv is older than 0.13.9; upgrade it with the installer above or your package manager |
+| `check_environment.py` not found, or `No pyproject.toml found` | Run the command from inside the `stat364` folder (`cd ~/courses/stat364`) |
+| "requested interpreter resolved to Python 3.x, which is incompatible" | Something is forcing a different Python. Run `unset UV_PYTHON` (PowerShell: `Remove-Item Env:UV_PYTHON`), remove any `UV_PYTHON` line from your shell profile, deactivate Conda or pyenv environments, then run `uv sync --locked` again |
+| Very slow install or file errors in `.venv` | The `stat364` folder is in an iCloud, OneDrive, or Dropbox folder; move it to an unsynced folder, delete `.venv`, and sync again |
+| Import works in the terminal but not in a notebook | Select the **Python (STAT 364)** kernel, check `sys.executable`, and restart the kernel |
+| Lockfile mismatch | `pyproject.toml` or `uv.lock` was edited, or they come from different downloads; download the zip again and replace both |
+| An add-on package disappeared | Use the same `--group` flags when syncing and running |
+| No compatible PyTorch wheel | Check your operating system and processor; Intel Macs and Windows on ARM need a remote environment |
+| CUDA unavailable | Laptop environments run on the CPU or Apple GPU; use the GPU environment on the course GPU machine |
+| A model or service is unavailable | Check the lab's instructions for downloads, network access, services, and credentials |
 
-Share the complete error, operating system, `uv --version`, and interpreter path with the teaching team. Do not include API keys.
-
-## Building this textbook (instructors)
-
-Install [Quarto](https://quarto.org/docs/get-started/). A lightweight environment uses the same locked NumPy version without installing PyTorch:
-
-```bash
-uv sync --locked --only-group book
-uv run --locked --only-group book quarto preview
-```
-
-Use `quarto render --to html` instead of `quarto preview` to build all chapters. These commands synchronize the same `.venv` to the book-only group; run `uv sync --locked` afterward to restore the student core environment. When later chapters execute PyTorch examples during rendering, update the publishing workflow to include the core dependencies.
+When you ask for help, share the complete error message, your operating system, the output of `uv --version`, and the interpreter path printed by the check. Never share API keys.

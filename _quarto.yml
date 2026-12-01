@@ -3,14 +3,14 @@ project:
   output-dir: _book
   resources:
     - notebooks/*.ipynb
+  post-render:
+    - scripts/build_student_kit.py
 
 book:
   title: "Large Language Models"
   subtitle: "Foundations and Applications · STAT 364"
   author: "Lizhen Shi"
   site-url: https://Lizhen0909.github.io/stat364-textbook/
-  repo-url: https://github.com/Lizhen0909/stat364-textbook
-  repo-actions: [edit, issue]
   search: true
   chapters:
     - index.qmd

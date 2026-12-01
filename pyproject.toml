@@ -1,7 +1,7 @@
 [project]
 name = "stat364-course"
 version = "0.1.0"
-description = "STAT 364 textbook and student environment"
+description = "STAT 364 course environment"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "numpy==1.26.4", "scipy==1.13.1", "pandas==2.3.0",

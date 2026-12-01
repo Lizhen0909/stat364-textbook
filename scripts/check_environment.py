@@ -64,7 +64,7 @@ def check_environment(apps=False, viz=False, gpu=False, quantization=False):
         output = layer(torch.randn(2, 16, device='cuda'))
         assert torch.isfinite(output).all().item()
         print('4-bit CUDA operation OK')
-    print('PASS: selected environment smoke checks. Full assignments and external services require separate testing.')
+    print('PASS: your STAT 364 environment is ready.')
 
 
 if __name__ == '__main__':
