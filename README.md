@@ -6,7 +6,7 @@ Quarto textbook and uv-managed course environments for Lizhen Shi's large langua
 
 ## Student setup
 
-Install **uv 0.13.9**, clone this repository, and run from its root:
+Install **uv 0.13.9 or newer**, clone this repository, and run from its root:
 
 ```bash
 uv sync --locked

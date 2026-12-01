@@ -2,7 +2,7 @@
 
 ## Design
 
-- Python 3.12 series; uv 0.13.9. Lockfiles fix package versions, not the Python patch release.
+- Python 3.12 series; uv 0.13.9 or newer (CI tests 0.13.9). Lockfiles fix package versions, not the Python patch release.
 - Preserves key STAT 359 direct versions: NumPy 1.26.4, SciPy 1.13.1, Gensim 4.3.3, PyTorch 2.7.1, Transformers 4.52.4, Datasets 3.6.0. This is a compatibility baseline, not a recommendation that these are the newest releases.
 - Transitive dependencies were resolved again with uv; this is not a byte-for-byte conversion of poetry.lock.
 - Gensim 4.3.3 declares NumPy <2 and SciPy <1.14; retain those constraints until the embeddings examples are deliberately migrated.

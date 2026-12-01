@@ -1,6 +1,6 @@
 # Getting Started {.unnumbered}
 
-We use **uv 0.13.9**, **Python 3.12**, and a shared lockfile. Each student has a separate local environment with the same selected package versions. Do this setup before the first coding activity.
+We use **uv 0.13.9 or newer**, **Python 3.12**, and a shared lockfile. Each student has a separate local environment with the same selected package versions. Do this setup before the first coding activity.
 
 ## Choose your environment
 
@@ -15,7 +15,7 @@ Intel Macs and Windows ARM are not targets of the locked PyTorch setup. Contact 
 
 ## 1. Install uv
 
-Use the [official uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/). The course-tested uv version is **0.13.9**. The versioned installers below install uv, not the course packages.
+Use the [official uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/). The course requires **uv 0.13.9 or newer**; 0.13.9 is the version tested in CI. If you already have a newer uv, keep it. The versioned installers below install exactly 0.13.9 — they install uv, not the course packages.
 
 **macOS/Linux terminal:**
 
