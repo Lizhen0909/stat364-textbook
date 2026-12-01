@@ -21,6 +21,8 @@ The published zip is at https://lizhen0909.github.io/stat364-textbook/downloads/
 - `--group viz`: additional visualization tools
 - `environments/gpu`: separate Linux NVIDIA project with its own lockfile; hardware validation required before use
 
+`colab/stat364-gpu-setup.ipynb` is the Colab GPU setup notebook. Getting Started links to it through Colab's GitHub viewer, so it must stay at that path on `main`. It is kept out of `notebooks/` because CI executes every notebook there and this one only runs on Colab.
+
 To test locally from this repository instead, run `uv sync --locked` and `uv run --locked python scripts/check_environment.py` from the root. Do not edit lockfiles manually.
 
 ## Preview and build the book

@@ -199,7 +199,22 @@ Select **Python (STAT 364 GPU)**, and work in the remote machine's VS Code or Ju
 
 ### On Google Colab
 
-Colab notebooks always run in Colab's own Python, so `uv sync` does not work there. Instead, you install the course's exact GPU package versions into Colab's Python. Do this at the start of every Colab session, because Colab resets when the session ends.
+Colab notebooks always run in Colab's own Python, so `uv sync` does not work there. Instead, a setup notebook installs the course's exact GPU package versions into Colab's Python. Run it at the start of every Colab session that needs the GPU environment, because Colab resets when the session ends.
+
+**[Open the STAT 364 GPU setup notebook in Colab](https://colab.research.google.com/github/Lizhen0909/stat364-textbook/blob/main/colab/stat364-gpu-setup.ipynb)**
+
+The notebook walks you through it:
+
+1. Choose **Runtime → Change runtime type**, select a **GPU** (for example, T4), and save.
+2. Run the cells in order. The install cell downloads several GB and then restarts the session; Colab will say the session crashed or restarted, which is expected.
+3. Run the final check. It ends with `PASS: your STAT 364 environment is ready.`
+
+The install replaces some of Colab's preinstalled packages, including PyTorch, with the course versions. Colab may warn about conflicts with packages the course does not use; you can ignore those warnings. Save your notebooks to Google Drive, because files in `/content` are deleted when the session ends.
+
+::: {.callout-note collapse="true"}
+## Prefer to run the commands yourself?
+
+These are the same steps the setup notebook runs.
 
 1. In Colab, choose **Runtime → Change runtime type**, select a **GPU** (for example, T4), and save.
 2. Check the Python version. The course setup needs **Python 3.12**:
@@ -233,8 +248,7 @@ Colab notebooks always run in Colab's own Python, so `uv sync` does not work the
     ```
 
     It ends with `PASS: your STAT 364 environment is ready.`
-
-The install replaces some of Colab's preinstalled packages, including PyTorch, with the course versions. Colab may warn about conflicts with packages the course does not use; you can ignore those warnings. The download is several GB and takes a few minutes. Save your notebooks to Google Drive, because files in `/content` are deleted when the session ends.
+:::
 
 ## Updating the environment
 
