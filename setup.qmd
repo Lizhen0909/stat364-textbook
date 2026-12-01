@@ -102,11 +102,10 @@ Two files describe the STAT 364 environment:
 |---|---|---|
 | `venv` + `pip` | Built into Python. `venv` creates an environment; `pip` installs packages into it | No lockfile by default, and you must install the right Python version yourself |
 | Conda (or Mamba) | Creates environments with their own Python and non-Python libraries | Popular in data science, but solving can be slow, and mixing Conda and `pip` packages can cause conflicts |
-| pyenv | Installs and switches between Python versions | Manages only Python versions, not packages |
 | Poetry | Manages project dependencies and a lockfile in `pyproject.toml` | Does not install Python itself |
-| **uv** | Installs Python, creates environments, resolves and locks dependencies, and runs commands | Very fast; one tool covers what `pip`, `venv`, pyenv, and Poetry do separately |
+| **uv** | Installs Python, creates environments, resolves and locks dependencies, and runs commands | Very fast; one tool covers what `pip`, `venv`, and Poetry do separately |
 
-**STAT 364 uses uv.** One tool installs Python 3.12, creates the environment, and installs the exact locked package versions, in the same way on macOS, Windows, and Linux.
+**STAT 364 uses [uv](https://docs.astral.sh/uv/).** One tool installs Python 3.12, creates the environment, and installs the exact locked package versions, in the same way on macOS, Windows, and Linux. To see how uv projects work, read its guide to [working on projects](https://docs.astral.sh/uv/guides/projects/).
 
 You do not need to uninstall Conda, pyenv, or any other tool; they can stay on your computer. Just make sure no Conda or other environment is active when you run the course commands (open a fresh terminal, or run `conda deactivate`).
 
@@ -409,3 +408,23 @@ Add the same `--group` flags if you installed `apps` or `viz`, and restart your 
 | A model or service is unavailable | Check the lab's instructions for downloads, network access, services, and credentials |
 
 When you ask for help, share the complete error message, your operating system, the output of `uv --version`, and the interpreter path printed by the check. Never share API keys.
+
+## Further reading
+
+**Python environments**
+
+- [Virtual Environments and Packages](https://docs.python.org/3/tutorial/venv.html), from the official Python tutorial: what an environment is and how `venv` and `pip` work.
+- [Install packages in a virtual environment using pip and venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/), from the Python Packaging User Guide: the same ideas as step-by-step commands for each operating system.
+
+**uv**
+
+- [Getting started](https://docs.astral.sh/uv/getting-started/): installing uv and a tour of what it does.
+- [Working on projects](https://docs.astral.sh/uv/guides/projects/): how `pyproject.toml`, `uv.lock`, `.venv`, `uv sync`, and `uv run` fit together, which is the workflow this course uses.
+- [Managing dependencies](https://docs.astral.sh/uv/concepts/projects/dependencies/): dependency groups, like the course's add-on groups, and adding or removing packages in your own projects.
+- [Using uv with Jupyter](https://docs.astral.sh/uv/guides/integration/jupyter/): running notebooks with a uv environment and registering it as a kernel.
+
+**Jupyter notebooks in VS Code**
+
+- [Getting Started with Python in VS Code](https://code.visualstudio.com/docs/python/python-tutorial): installing the Python extension and running your first script.
+- [Python environments in VS Code](https://code.visualstudio.com/docs/python/environments): choosing an interpreter, such as the course's `.venv`.
+- [Jupyter Notebooks in VS Code](https://code.visualstudio.com/docs/datascience/jupyter-notebooks): creating and running notebooks, selecting a kernel, and inspecting variables.
