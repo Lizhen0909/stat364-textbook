@@ -1,0 +1,5 @@
+/* Small readability adjustments; Quarto handles navigation and themes. */
+body { line-height: 1.7; }
+main.content { max-width: 900px; }
+h1, h2, h3 { line-height: 1.25; }
+.callout { margin-top: 1.5rem; margin-bottom: 1.5rem; }

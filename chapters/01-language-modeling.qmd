@@ -1,0 +1,97 @@
+# Language Modeling and Representations
+
+::: {.callout-note}
+This starter section demonstrates the textbook's format. The chapter will be expanded with tokenization, distributional semantics, embeddings, and additional exercises.
+:::
+
+## Learning objectives
+
+By the end of this chapter, you should be able to:
+
+- Express sequence probability as a product of conditional probabilities.
+- Explain the next-token prediction task.
+- Convert scores to probabilities using softmax.
+- Distinguish tokens from words and learned representations from token IDs.
+
+## Predicting the next token
+
+Consider the unfinished sentence:
+
+> The student opened the …
+
+A language model assigns probabilities to possible continuations given the preceding context. "Book" may receive a high probability, but it need not be the only plausible continuation. The model predicts a distribution, not a single guaranteed answer.
+
+For a token sequence \(x_1,\ldots,x_T\), the probability chain rule gives
+
+$$
+P(x_1,\ldots,x_T)
+=
+\prod_{t=1}^{T}P(x_t \mid x_1,\ldots,x_{t-1}).
+$$
+
+This factorization is a probability identity. A language model supplies estimates of the conditional distributions, usually using a bounded context. The first factor uses an empty context or a beginning-of-sequence marker.
+
+A **token** is a unit of the model's vocabulary. Tokens can represent words, parts of words, punctuation, or other units; one word does not necessarily correspond to one token.
+
+## From scores to probabilities
+
+Suppose a model produces one real-valued score, or *logit*, for each possible next token. Softmax transforms these scores into probabilities:
+
+$$
+p_i = \frac{\exp(z_i)}{\sum_{j=1}^{V}\exp(z_j)},
+$$
+
+where \(V\) is the vocabulary size.
+
+The following example uses a fictional three-token vocabulary and illustrative scores. These scores are not predictions from a trained model.
+
+```{python}
+#| label: softmax-example
+import numpy as np
+
+tokens = ["book", "door", "window"]
+logits = np.array([2.0, 1.0, 0.1])
+
+# Subtracting the maximum leaves softmax unchanged
+# and avoids exponentiating large positive values.
+weights = np.exp(logits - logits.max())
+probabilities = weights / weights.sum()
+
+for token, probability in zip(tokens, probabilities):
+    print(f"{token:>6}: {probability:.3f}")
+print(f"Sum: {probabilities.sum():.3f}")
+```
+
+Subtracting a common constant \(c\) does not change the result because the factor \(\exp(-c)\) cancels between numerator and denominator.
+
+## Connecting prediction to training
+
+If the observed next token is "door", its negative log-likelihood is
+
+$$
+\mathcal{L} = -\log p_{\text{door}}.
+$$
+
+Using natural logarithms, the loss is measured in nats.
+
+```{python}
+target_index = tokens.index("door")
+loss = -np.log(probabilities[target_index])
+print(f"Negative log-likelihood: {loss:.3f} nats")
+```
+
+The loss is larger when the model assigns less probability to the observed token. Training adjusts the model's parameters to reduce an aggregate loss over many examples.
+
+## Try it yourself
+
+Download the [companion notebook](../notebooks/01-language-modeling.ipynb) and run it locally.
+
+1. Add 100 to every logit. Explain why the probabilities remain unchanged.
+2. Increase only the score for "door". Describe how all three probabilities change.
+3. What distribution results when all logits are equal?
+4. Explain why this toy vocabulary is not a realistic language model.
+5. Write the conditional factors for a four-token sequence.
+
+## Next steps
+
+The full chapter will develop distributional semantics and learned embeddings. These representations will connect token IDs to the neural networks introduced in the next chapter.

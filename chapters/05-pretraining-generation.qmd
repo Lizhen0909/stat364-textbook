@@ -1,0 +1,24 @@
+# Pretraining and Generation
+
+::: {.callout-note}
+## Chapter outline
+This chapter is planned. The full explanations, worked examples, code, and exercises will be added during course development.
+:::
+
+## Learning objectives
+
+- Explain the autoregressive pretraining objective.
+- Compare greedy decoding with sampling.
+- Identify limitations of perplexity and benchmark scores.
+
+## Planned sections
+
+1. Pretraining data and quality
+2. Objectives and training examples
+3. Model size, data, and compute
+4. Temperature, top-k, and top-p sampling
+5. Evaluation and contamination
+
+## Proposed activity
+
+Compare decoding settings under a fixed prompt set and document failure cases.

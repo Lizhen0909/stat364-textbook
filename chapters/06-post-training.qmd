@@ -1,0 +1,24 @@
+# Post-training and Alignment
+
+::: {.callout-note}
+## Chapter outline
+This chapter is planned. The full explanations, worked examples, code, and exercises will be added during course development.
+:::
+
+## Learning objectives
+
+- Distinguish pretraining from instruction tuning.
+- Explain the motivation for LoRA and quantized fine-tuning.
+- Compare supervised and preference-based training at a conceptual level.
+
+## Planned sections
+
+1. Instruction data and supervised fine-tuning
+2. LoRA and QLoRA
+3. Preference data and reward modeling
+4. RLHF overview
+5. DPO overview and evaluation tradeoffs
+
+## Proposed activity
+
+Compare a pretrained baseline with a small fine-tuned model using held-out examples.

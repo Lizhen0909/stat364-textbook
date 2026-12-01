@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Quarto temporary files and generated book
+.quarto/
+_book/
+.DS_Store

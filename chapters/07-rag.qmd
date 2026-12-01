@@ -1,0 +1,24 @@
+# Retrieval-Augmented Generation
+
+::: {.callout-note}
+## Chapter outline
+This chapter is planned. The full explanations, worked examples, code, and exercises will be added during course development.
+:::
+
+## Learning objectives
+
+- Describe the retrieval and generation stages of RAG.
+- Explain how chunking and retrieval choices affect results.
+- Separate retrieval failures from generation failures.
+
+## Planned sections
+
+1. When external knowledge is useful
+2. Document preparation and chunking
+3. Embedding-based retrieval
+4. Reranking and context construction
+5. Grounding, citations, and evaluation
+
+## Proposed activity
+
+Build a small retrieval pipeline and evaluate retrieval and answer quality separately.

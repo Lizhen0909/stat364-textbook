@@ -1,0 +1,43 @@
+project:
+  type: book
+  output-dir: _book
+  resources:
+    - notebooks/*.ipynb
+
+book:
+  title: "Large Language Models"
+  subtitle: "Foundations and Applications · STAT 364"
+  author: "Lizhen Shi"
+  site-url: https://Lizhen0909.github.io/stat364-textbook/
+  repo-url: https://github.com/Lizhen0909/stat364-textbook
+  repo-actions: [edit, issue]
+  search: true
+  chapters:
+    - index.qmd
+    - chapters/01-language-modeling.qmd
+    - chapters/02-neural-networks.qmd
+    - chapters/03-attention.qmd
+    - chapters/04-transformers.qmd
+    - chapters/05-pretraining-generation.qmd
+    - chapters/06-post-training.qmd
+    - chapters/07-rag.qmd
+    - chapters/08-agents.qmd
+  appendices:
+    - project.qmd
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true
+    code-copy: true
+    code-overflow: wrap
+    css: styles.css
+
+execute:
+  echo: true
+  warning: false
+  error: false
+
+jupyter: python3

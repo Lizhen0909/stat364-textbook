@@ -1,0 +1,24 @@
+# Neural Network Foundations
+
+::: {.callout-note}
+## Chapter outline
+This chapter is planned. The full explanations, worked examples, code, and exercises will be added during course development.
+:::
+
+## Learning objectives
+
+- Trace the shapes in a feedforward network.
+- Explain softmax cross-entropy and the role of gradients.
+- Connect backpropagation to parameter updates.
+
+## Planned sections
+
+1. Vectors, matrices, and tensor shapes
+2. Linear layers and nonlinear activations
+3. Loss functions and gradient descent
+4. Backpropagation through a small network
+5. A small neural language model
+
+## Proposed activity
+
+Build and train a small neural language model; inspect predictions before and after training.

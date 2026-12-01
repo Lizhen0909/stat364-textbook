@@ -1,0 +1,36 @@
+# Preface {.unnumbered}
+
+Welcome to **STAT 364: Large Language Models** at Northwestern University.
+
+This book connects the foundations of language modeling with fine-tuning, retrieval, and tool-using systems. It is intended for senior undergraduate and graduate students.
+
+::: {.callout-note}
+## Textbook under development
+This is an initial course-book scaffold. Chapter 1 contains a short worked example; Chapters 2–8 contain tentative learning objectives and outlines, not complete readings. Course requirements and deadlines will be confirmed in the syllabus.
+:::
+
+## Preparation
+
+Readers should be comfortable with Python, basic probability, vectors and matrices, and introductory machine learning. Neural network foundations are reviewed before attention and transformers.
+
+## How to use the book
+
+Read the explanations, work through the mathematical examples, and then modify the accompanying code. Distinguish what an experiment demonstrates from what it leaves unresolved.
+
+Short examples run when the book is built. Companion notebooks support longer interactive exercises. They run in Jupyter or another notebook environment; the textbook website itself does not execute Python.
+
+## Tentative nine-week schedule
+
+| Week | Topic |
+|---|---|
+| 1 | Language modeling and representations |
+| 2 | Neural network foundations |
+| 3 | Sequence modeling and attention |
+| 4 | Transformer architecture |
+| 5 | Pretraining and generation |
+| 6 | Post-training and alignment |
+| 7 | Retrieval-augmented generation |
+| 8 | Tool use and agents |
+| 9 | Final project presentations |
+
+The pacing is provisional and assumes two class meetings per week. See the [project guide](project.qmd) for tentative milestones.

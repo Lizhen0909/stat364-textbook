@@ -1,0 +1,24 @@
+# Tool Use and AI Agents
+
+::: {.callout-note}
+## Chapter outline
+This chapter is planned. The full explanations, worked examples, code, and exercises will be added during course development.
+:::
+
+## Learning objectives
+
+- Explain a tool-calling execution loop.
+- Distinguish fixed workflows from model-directed action selection.
+- Evaluate task success, cost, and reliability.
+
+## Planned sections
+
+1. Structured outputs and tool interfaces
+2. Execution loops and state
+3. Stopping conditions and error handling
+4. Untrusted inputs and prompt injection
+5. Evaluating complete systems
+
+## Proposed activity
+
+Implement a small tool-using workflow and analyze successful and failed runs.

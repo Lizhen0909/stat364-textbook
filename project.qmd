@@ -1,0 +1,32 @@
+# Final Project Guide
+
+::: {.callout-note}
+This is a tentative planning guide, not a finalized assignment or grading policy. Final requirements and deadlines will appear in the course syllabus.
+:::
+
+## Project goal
+
+Investigate a focused question about language models or an LLM-based system. Choose a scope that supports a meaningful baseline, controlled comparisons, and careful error analysis.
+
+Possible directions include fine-tuning, retrieval, generation strategies, or tool use. A project does not need to combine every course topic.
+
+## Tentative milestones
+
+| Week | Milestone |
+|---|---|
+| 3 | Identify a question, data source, and feasible compute plan |
+| 4 | Submit a proposal with a baseline and evaluation plan |
+| 6 | Report baseline results |
+| 8 | Share preliminary findings and receive feedback |
+| 9 | Present the final project |
+
+## Suggested report structure
+
+1. Question and motivation
+2. Related work
+3. Data and experimental setup
+4. Baseline and comparison methods
+5. Results and error analysis
+6. Limitations and reproducibility
+
+Keep evaluation examples separate from training and development data. Report model versions, prompts, settings, and computational resources clearly enough for others to understand the experiment.
