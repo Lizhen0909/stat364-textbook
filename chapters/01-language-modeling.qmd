@@ -2,7 +2,7 @@
 
 ::: {.callout-note}
 ## Reading guide
-This chapter expands the language-modeling and word-embedding lectures from STAT 359 into a self-contained reading for STAT 364. Read **Sections 1–5** with the language-modeling lecture and **Sections 6–12** with the embeddings lecture. The examples use small, artificial corpora so that every calculation can be inspected. They illustrate methods, not the semantic quality of large pretrained models.
+This chapter goes with **Lecture 2 (Language Models)** and **Lecture 3 (Word Embeddings)**. Read from the start through *Why counts alone become limiting* with Lecture 2, and from *From word IDs to distributed representations* onward with Lecture 3. The examples use tiny, made-up corpora so you can check every calculation by hand. They show how the methods work, not what large pretrained models learn.
 :::
 
 ## What we are trying to learn
@@ -15,7 +15,7 @@ Consider the incomplete sentence:
 
 A **language model** assigns probabilities to language sequences. In this course, we begin with an **autoregressive** model, which predicts a distribution over the next token given the preceding tokens. A large language model applies language modeling at substantial scale: many parameters, extensive training data, and substantial computation. There is no universal parameter threshold that separates “large” from “small.”
 
-Next-token prediction is useful because the appropriate continuation depends on many kinds of structure. Completing “Northwestern University is located in …” may draw on factual associations. Completing “The students put their …” involves grammar and semantic plausibility. A model can learn statistical patterns relevant to such tasks without having a separate labeled dataset for each one. This does not make every plausible completion correct, or establish that the model reasons reliably.
+Next-token prediction is useful because the appropriate continuation depends on many kinds of structure. Completing “Northwestern University is located in …” may draw on factual associations. Completing “The students put their …” involves grammar and semantic plausibility. A model can learn statistical patterns relevant to such tasks without a separate labeled dataset for each one.
 
 By the end of the chapter, you should be able to:
 
@@ -80,6 +80,40 @@ During training, the observed sequence supplies both contexts and targets. For �
 
 During generation, the model predicts a distribution, chooses a token by a decoding rule, appends that token, and predicts again. Its later contexts therefore contain its own earlier outputs. Choosing the most probable token and sampling from the distribution can produce different text even when the model parameters are identical. Training the model and choosing a decoding strategy are separate decisions.
 
+```{=html}
+<figure class="diagram">
+<div class="diagram-scroll">
+<svg class="dg" viewBox="0 0 760 236" role="img" aria-labelledby="ch1g-t ch1g-d">
+<title id="ch1g-t">Autoregressive generation loop</title>
+<desc id="ch1g-d">The context "The students opened their" goes into the model, which outputs a next-token distribution: books 0.66, laptops 0.24, minds 0.10. A decoding rule picks a token, here books, which is appended to the context, and the loop repeats.</desc>
+<rect class="box" x="10" y="40" width="170" height="120" rx="10"/>
+<text class="title" x="26" y="68">Context</text>
+<text class="small" x="26" y="96">The students</text>
+<text class="small" x="26" y="116">opened their</text>
+<line class="line" x1="184" y1="100" x2="212" y2="100"/><polygon class="head" points="222,100 210,94 210,106"/>
+<rect class="accent" x="226" y="60" width="124" height="80" rx="10"/>
+<text class="title" x="288" y="94" text-anchor="middle">Model</text>
+<text class="muted" x="288" y="118" text-anchor="middle">p(w | context)</text>
+<line class="line" x1="354" y1="100" x2="382" y2="100"/><polygon class="head" points="392,100 380,94 380,106"/>
+<rect class="box" x="396" y="40" width="176" height="120" rx="10"/>
+<text class="title" x="412" y="68">Next-token distribution</text>
+<text class="mono" x="412" y="94">books    0.66</text>
+<text class="mono" x="412" y="114">laptops  0.24</text>
+<text class="mono" x="412" y="134">minds    0.10</text>
+<line class="line" x1="576" y1="100" x2="604" y2="100"/><polygon class="head" points="614,100 602,94 602,106"/>
+<rect class="box" x="618" y="40" width="132" height="120" rx="10"/>
+<text class="title" x="634" y="68">Decoding rule</text>
+<text class="small" x="634" y="94">pick the top</text>
+<text class="small" x="634" y="112">token, or sample</text>
+<text class="mono em" x="634" y="140">→ “books”</text>
+<path class="line em-line" d="M684 164 V200 H95 V174"/><polygon class="head em-head" points="95,164 89,176 101,176"/>
+<text class="small em" x="390" y="222" text-anchor="middle">append “books” to the context and repeat</text>
+</svg>
+</div>
+<figcaption>During generation, each chosen token becomes part of the next context. The probabilities match the softmax example below.</figcaption>
+</figure>
+```
+
 ## Likelihood, cross-entropy, and perplexity
 
 ### A probability becomes a likelihood when the data are fixed
@@ -132,11 +166,20 @@ $$
 =\left[\prod_{i,t}p_\theta(w_t^{(i)}\mid w_{<t}^{(i)})\right]^{-1/M}.
 $$
 
-If every observed token receives probability $1/k$, perplexity is $k$. This motivates the intuition of an “effective number of choices.” It does **not** mean that the model literally distributes probability uniformly among four words whenever perplexity equals four.
+If every observed token receives probability $1/k$, perplexity is $k$. This motivates the intuition of perplexity as an “effective number of choices.”
 
 ::: {.callout-important}
 ## Compare perplexities on the same evaluation problem
 Use held-out text, the same tokenization and vocabulary conventions, and the same scored positions. Raw per-token perplexities from different tokenizers are not directly comparable. Lower perplexity on a fixed evaluation set indicates better predictive fit there; it is not a complete measure of truthfulness, usefulness, or reasoning. Perplexity can exceed vocabulary size when the model confidently assigns very small probabilities to the observed tokens.
+:::
+
+::: {.callout-tip}
+## Check your understanding
+A model gives every observed token probability $1/10$. What are its average NLL and perplexity?
+
+<details><summary>Show answer</summary>
+The average NLL is $\log 10\approx 2.303$ nats, and the perplexity is $\exp(\log 10)=10$.
+</details>
 :::
 
 ### Turning scores into probabilities
@@ -249,9 +292,18 @@ row = [bigram_probability("Sam", word, alpha=1) for word in vocabulary]
 assert np.isclose(sum(row), 1.0)
 ```
 
-Here $V=11$, giving $\widehat p_1(am\mid Sam)=1/13$. Smoothing reallocates some probability from seen transitions to unseen ones. It does not create semantic similarity or expand the context window. Add-one smoothing is transparent for teaching but can allocate too much mass to unseen events in large vocabularies. More sophisticated backoff and interpolation methods are beyond this introductory example.
+Here $V=11$, giving $\widehat p_1(am\mid Sam)=1/13$. Smoothing moves some probability from seen transitions to unseen ones. Add-one smoothing is easy to follow but gives too much probability to unseen events when the vocabulary is large; backoff and interpolation methods do better and are beyond this chapter.
 
 An unknown **word** is different from an unseen **bigram**. To handle words outside the vocabulary, define an `<unk>` policy using training data and apply it consistently to evaluation data. Do not build the vocabulary using the held-out test set. Our example explicitly omits this policy so its boundary is visible.
+
+::: {.callout-tip}
+## Check your understanding
+Using the unsmoothed counts from the three-sentence corpus, what is $\widehat p(\texttt{</s>}\mid am)$?
+
+<details><summary>Show answer</summary>
+“am” is followed once by “Sam” and once by `</s>`, so $C(am)=2$ and $\widehat p(\texttt{</s>}\mid am)=1/2$.
+</details>
+:::
 
 ## Why counts alone become limiting
 
@@ -263,6 +315,14 @@ Finally, independently estimated counts do not automatically transfer evidence b
 
 Be careful about prediction direction. A next-token model can estimate $p(boiling\mid pot,is)$. Predicting $p(pot\mid is,boiling)$ uses words to the right of “pot” and is a different task. The embeddings section intentionally uses surrounding context, including words on either side.
 
+::: {.callout-warning}
+## Common misconceptions: language models
+- **The chain rule is not an assumption.** It is exact. The assumption enters when an n-gram model cuts the context to the last $n-1$ tokens.
+- **Perplexity 4 does not mean four equally likely words.** It is a geometric-mean summary of the probabilities given to the observed tokens.
+- **Smoothing does not make words similar.** It moves probability to unseen events but learns nothing about which words behave alike.
+- **A plausible continuation is not necessarily a correct one.** A language model learns what text tends to say, not what is true.
+:::
+
 ## From word IDs to distributed representations
 
 A one-hot vector $e_w\in\mathbb R^V$ has a one at word $w$'s index and zeros elsewhere. Distinct one-hot vectors have dot product zero, cosine similarity zero, and Euclidean distance $\sqrt{2}$. Their geometry treats every pair of distinct words alike.
@@ -273,15 +333,15 @@ $$
 v_w=E^\top e_w\in\mathbb R^d.
 $$
 
-In code, this is a row lookup, `E[word_id]`; we do not need to construct the one-hot vector. Coordinates are shared across the vocabulary, and information is distributed across them. A coordinate is not generally a human-readable feature such as “royalty” or “temperature.”
+In code, this is a row lookup, `E[word_id]`; we never build the one-hot vector. Information is spread across all $d$ coordinates, so a single coordinate is usually not a readable feature such as “royalty.”
 
-Dense vectors enable a downstream model to share parameters across words. They do not guarantee useful similarity simply by being dense: the training data and objective determine the learned geometry.
+Dense vectors let a model share what it learns across related words. Which words end up close together is decided by the training data and objective.
 
 ### The distributional hypothesis
 
 Words used in similar contexts often have related meanings. “Pot” and “kettle” may both occur near “boiling,” “water,” and “stove.” These context patterns provide a learning signal without manually assigning semantic labels to every word.
 
-“Related” does not always mean “synonymous.” Antonyms such as “hot” and “cold” occur in similar sentence patterns. Distributional representations can reflect topic, syntax, social stereotypes, and corpus-specific associations as well as meaning. Learning from text also carries forward biases in the text.
+Similar contexts capture relatedness, which is broader than synonymy: antonyms such as “hot” and “cold” appear in similar sentences. Distributional vectors also absorb topic, syntax, and the social biases present in the training text.
 
 ### Cosine similarity versus dot product
 
@@ -309,7 +369,7 @@ print("Dot products:", query @ a, query @ b)
 print("Cosines:", round(cosine(query, a), 3), round(cosine(query, b), 3))
 ```
 
-Dot product ranks $b$ higher because it is larger; cosine ranks $a$ higher because its direction is closer. Neither ranking is intrinsically correct without specifying the task. Dot products are convenient logits in many training objectives, while cosine is common for inspecting static word similarities. Cosine can also be used in training, and dot products can be used in retrieval. These are conventions, not a universal training/evaluation rule. Vector norms may reflect frequency or other factors, but should not automatically be interpreted as calibrated confidence.
+Dot product ranks $b$ higher because $b$ is longer; cosine ranks $a$ higher because it points closer to the query. Which one you want depends on the task. Dot products are the usual scores inside training objectives, and cosine is the usual way to compare word vectors afterwards.
 
 ## Count-based embeddings: co-occurrence, PPMI, and SVD
 
@@ -376,7 +436,16 @@ print("PPMI(I, like):", round(ppmi[i, j], 3))
 assert np.isfinite(ppmi).all()
 ```
 
-For `(I, like)`, $X_{ij}=2$, the row total is $3$, the column total is $4$, and $Z=14$. Thus PMI is $\log(28/12)\approx0.847$. PMI emphasizes associations beyond the marginal frequencies, but rare pairs can receive large scores from very little evidence. PPMI is a weighting choice, not a universal noise-removal solution.
+For `(I, like)`, $X_{ij}=2$, the row total is $3$, the column total is $4$, and $Z=14$. Thus PMI is $\log(28/12)\approx0.847$. PMI highlights pairs that co-occur more than their individual frequencies predict, but rare pairs can get large scores from very little evidence.
+
+::: {.callout-tip}
+## Check your understanding
+What is the PPMI value for a pair that never co-occurs, and why?
+
+<details><summary>Show answer</summary>
+It is $0$. PMI would be $\log 0=-\infty$, and PPMI replaces every negative value (including this one) with $0$.
+</details>
+:::
 
 ### Compress with SVD
 
@@ -400,13 +469,71 @@ print("Embedding shape:", embeddings.shape)
 print("Relative reconstruction error:", round(relative_error, 3))
 ```
 
-This dense SVD is appropriate for seven words. For a real vocabulary, use sparse matrices and a truncated method rather than allocating a dense $V\times V$ array. A two-dimensional plot is useful for inspection but loses information. Neither proximity in a tiny plot nor low reconstruction error establishes high-quality semantics.
+A dense SVD is fine for seven words. For a real vocabulary, use sparse matrices and a truncated SVD instead of a dense $V\times V$ array.
+
+```{python}
+#| label: fig-svd-embeddings
+#| fig-cap: "Two-dimensional PPMI–SVD embeddings of the seven-word corpus."
+#| fig-alt: "Scatter plot. like, learning, and enjoy lie along dimension 1; I, deep, NLP, and flying lie along dimension 2."
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(figsize=(5.5, 4))
+fig.patch.set_alpha(0)   # transparent, so the plot suits light and dark pages
+ax.patch.set_alpha(0)
+gray = "#808080"
+ax.scatter(embeddings[:, 0], embeddings[:, 1], s=40, color="#4e79a7")
+# Some points nearly coincide, so move those labels apart.
+nudges = {"I": (-8, -4, "right"), "like": (-8, -4, "right"), "learning": (0, 8, "center")}
+for word, (x, y) in zip(words, embeddings):
+    dx, dy, align = nudges.get(word, (8, 4, "left"))
+    ax.annotate(word, (x, y), xytext=(dx, dy), textcoords="offset points", ha=align, color=gray)
+ax.axhline(0, color=gray, linewidth=0.6)
+ax.axvline(0, color=gray, linewidth=0.6)
+ax.set_xlabel("Dimension 1", color=gray)
+ax.set_ylabel("Dimension 2", color=gray)
+ax.tick_params(colors=gray)
+for spine in ax.spines.values():
+    spine.set_color(gray)
+plt.show()
+```
+
+The words split cleanly onto the two axes: *like*, *learning*, and *enjoy* along one, and *I*, *deep*, *NLP*, and *flying* along the other. That split reflects the corpus, not meaning. In these three sentences, every co-occurrence links a word from the first group to a word from the second, because the groups alternate positions. The sign of each SVD dimension is arbitrary, so your plot may be mirrored.
 
 ## Prediction-based embeddings: Word2Vec
 
-Instead of explicitly factorizing a co-occurrence matrix, we can learn vectors from prediction tasks. Word2Vec popularized efficient architectures for this purpose. **CBOW** predicts a center word from its surrounding context; **skip-gram** predicts surrounding words from a center word. The preferable architecture depends on data, compute, and the task; neither is always best.
+Instead of explicitly factorizing a co-occurrence matrix, we can learn vectors from prediction tasks. Word2Vec popularized efficient architectures for this purpose. **CBOW** predicts a center word from its surrounding context; **skip-gram** predicts surrounding words from a center word. Neither is better in every setting.
 
 For the sequence “I like deep learning” and a one-token window, center “deep” gives the positive pairs `(deep, like)` and `(deep, learning)`. These pairs are generated from the text itself, making the task self-supervised.
+
+```{=html}
+<figure class="diagram">
+<div class="diagram-scroll">
+<svg class="dg" viewBox="0 0 640 214" role="img" aria-labelledby="ch1s-t ch1s-d">
+<title id="ch1s-t">Skip-gram training pairs from a window</title>
+<desc id="ch1s-d">The sentence I like deep learning, with deep as the center word and a window of one token on each side covering like and learning. This produces the training pairs (deep, like) and (deep, learning).</desc>
+<text class="muted" x="355" y="22" text-anchor="middle">window of 1 token on each side</text>
+<rect class="optional" x="160" y="32" width="390" height="64" rx="12"/>
+<rect class="box" x="40" y="42" width="110" height="44" rx="8"/>
+<text x="95" y="69" text-anchor="middle">I</text>
+<rect class="box" x="170" y="42" width="110" height="44" rx="8"/>
+<text x="225" y="69" text-anchor="middle">like</text>
+<rect class="accent" x="300" y="42" width="110" height="44" rx="8"/>
+<text class="title" x="355" y="69" text-anchor="middle">deep</text>
+<rect class="box" x="430" y="42" width="110" height="44" rx="8"/>
+<text x="485" y="69" text-anchor="middle">learning</text>
+<text class="small em" x="355" y="114" text-anchor="middle">center word</text>
+<line class="line" x1="225" y1="100" x2="225" y2="138"/><polygon class="head" points="225,148 219,136 231,136"/>
+<line class="line" x1="485" y1="100" x2="485" y2="138"/><polygon class="head" points="485,148 479,136 491,136"/>
+<rect class="box" x="150" y="152" width="150" height="34" rx="17"/>
+<text class="mono" x="225" y="174" text-anchor="middle">(deep, like)</text>
+<rect class="box" x="400" y="152" width="170" height="34" rx="17"/>
+<text class="mono" x="485" y="174" text-anchor="middle">(deep, learning)</text>
+<text class="muted" x="320" y="208" text-anchor="middle">Slide the center across every position to collect all pairs.</text>
+</svg>
+</div>
+<figcaption>Skip-gram turns raw text into (center, context) training pairs; no labels are needed.</figcaption>
+</figure>
+```
 
 ### Two embedding matrices and a softmax objective
 
@@ -420,7 +547,7 @@ p_\theta(o\mid c)=
 \qquad \ell(c,o)=-\log p_\theta(o\mid c).
 $$
 
-Summing this loss over center–context pairs encourages observed contexts to receive high scores relative to competing words. A typical skip-gram objective factorizes the predictions of context words given the center. It is not a left-to-right sentence language model and should not be assigned sentence perplexity as if it were one.
+Summing this loss over center–context pairs encourages observed contexts to receive high scores relative to competing words. Skip-gram predicts surrounding words from a center word, so it is not a left-to-right language model and has no sentence perplexity.
 
 The dot product is a scalar compatibility score, not a probability. Full softmax requires scoring all $V$ output vectors, costing roughly $O(Vd)$ per pair. With large vocabularies, this becomes expensive.
 
@@ -437,12 +564,42 @@ $$
 
 The positive term rewards a high score for the observed pair. Each negative term rewards a low score for a sampled noise pair. Only $K+1$ scores are needed, giving roughly $O((K+1)d)$ work per pair, excluding sampling overhead.
 
+```{=html}
+<figure class="diagram">
+<div class="diagram-scroll">
+<svg class="dg" viewBox="0 0 700 214" role="img" aria-labelledby="ch1n-t ch1n-d">
+<title id="ch1n-t">Negative sampling</title>
+<desc id="ch1n-d">For the center vector of deep, the observed pair (deep, learning) has its score raised by the loss term minus log sigma of u_o dot v_c. K sampled noise pairs, such as (deep, flying) and (deep, NLP), have their scores lowered by minus log sigma of minus u_n dot v_c.</desc>
+<rect class="accent" x="16" y="30" width="220" height="150" rx="10"/>
+<text class="title" x="32" y="58">Observed pair</text>
+<text class="mono" x="32" y="84">(deep, learning)</text>
+<text class="muted" x="32" y="106">from the text</text>
+<text class="mono" x="32" y="136">−log σ(u_o·v_c)</text>
+<text class="small em" x="32" y="162">raise this score ↑</text>
+<circle class="accent" cx="350" cy="105" r="50"/>
+<text class="title mono" x="350" y="102" text-anchor="middle">v_deep</text>
+<text class="muted" x="350" y="122" text-anchor="middle">center vector</text>
+<line class="line em-line" x1="296" y1="105" x2="250" y2="105"/><polygon class="head em-head" points="240,105 252,99 252,111"/>
+<line class="line" x1="404" y1="105" x2="450" y2="105"/><polygon class="head" points="460,105 448,99 448,111"/>
+<rect class="optional" x="464" y="30" width="220" height="150" rx="10"/>
+<text class="title" x="480" y="58">K sampled noise pairs</text>
+<text class="mono" x="480" y="84">(deep, flying)</text>
+<text class="mono" x="480" y="104">(deep, NLP)</text>
+<text class="mono" x="480" y="136">−log σ(−u_n·v_c)</text>
+<text class="small" x="480" y="162">lower these scores ↓</text>
+<text class="muted" x="350" y="206" text-anchor="middle">Only K + 1 dot products per observed pair, instead of one for every word in the vocabulary.</text>
+</svg>
+</div>
+<figcaption>Negative sampling trains a classifier to tell real (center, context) pairs from random ones.</figcaption>
+</figure>
+```
+
 ::: {.callout-important}
 ## A different objective, not an exact softmax shortcut
 The sigmoid estimates a data-versus-noise classification quantity under the sampling construction. It is not a normalized next-word distribution over the vocabulary. Negative sampling is therefore not simply exact maximum-likelihood softmax training with fewer terms, and its binary loss is not language-model perplexity.
 :::
 
-A common noise distribution is $P_n(w)\propto C(w)^{3/4}$. Relative to raw unigram frequencies, the exponent flattens the distribution: frequent words remain likely, but they dominate less. Relative to uniform sampling over word types, frequent words still receive more weight. A sampled “negative” is a noise example, not a guarantee that the pair is linguistically impossible. These design choices are described by [Mikolov et al. (2013)](https://arxiv.org/abs/1310.4546).
+A common noise distribution is $P_n(w)\propto C(w)^{3/4}$. Relative to raw unigram frequencies, the exponent flattens the distribution: frequent words remain likely, but they dominate less. Relative to uniform sampling over word types, frequent words still receive more weight. These design choices are described by [Mikolov et al. (2013)](https://arxiv.org/abs/1310.4546).
 
 ### Inspect one loss calculation
 
@@ -464,7 +621,16 @@ print("Negative-sampling loss:", round(positive_loss + negative_loss, 4))
 
 Training adjusts both input and output vectors across many such pairs. A high positive score alone is insufficient: if sampled negative scores are also high, their loss terms remain large. After training, one common choice is to use the input vectors; combining the two matrices is another convention that should be stated explicitly.
 
-The companion notebook includes a small Gensim training example. It is intentionally not executed as part of the lightweight website build:
+::: {.callout-tip}
+## Check your understanding
+With $K=5$ negative samples, how many dot products does one observed (center, context) pair need? How many would a full softmax need with $V=50{,}000$?
+
+<details><summary>Show answer</summary>
+Negative sampling needs $K+1=6$. A full softmax needs one for every word in the vocabulary: $50{,}000$.
+</details>
+:::
+
+The companion notebook trains a small Word2Vec model with Gensim:
 
 ```python
 from gensim.models import Word2Vec
@@ -479,7 +645,7 @@ print(vector.shape)
 print(model.wv.most_similar("learning", topn=3))
 ```
 
-`sg=1` selects skip-gram; `negative=5` requests negative sampling; `hs=0` disables hierarchical softmax. Disabling frequent-word subsampling makes the tiny demonstration easier to inspect. A seed and one worker reduce variability, but exact results can still vary across processes or platforms. Neighbors learned from three sentences should not be interpreted as reliable semantic findings.
+`sg=1` selects skip-gram; `negative=5` requests negative sampling; `hs=0` disables hierarchical softmax. Disabling frequent-word subsampling makes the tiny demonstration easier to inspect. A seed and one worker reduce variability, but exact results can still vary across processes or platforms. Neighbors learned from three sentences are not meaningful; the point is to see the API.
 
 ## GloVe, fastText, and static-vector limitations
 
@@ -492,7 +658,7 @@ $$
 
 The weighting function moderates the contribution of counts, and the biases capture marginal effects. “Global” refers to aggregated corpus statistics, not an unlimited sequence context or a context-dependent vector for each occurrence.
 
-[fastText](https://aclanthology.org/Q17-1010/) represents words using character n-gram vectors together with a word-level representation. Shared subwords transfer information between related spellings, and subword components can produce a vector for a word absent from the training vocabulary. This does not guarantee that the resulting vector has the correct meaning.
+[fastText](https://aclanthology.org/Q17-1010/) represents words using character n-gram vectors together with a word-level representation. Shared subwords transfer information between related spellings and give a vector even for a word missing from the training vocabulary.
 
 | Method | Learning signal | Representation | Main qualification |
 |---|---|---|---|
@@ -507,11 +673,20 @@ Static embeddings give “bank” the same vector in “river bank” and “ban
 
 Pretrained embeddings can save training effort. Before using them, check the training domain, language, casing, vocabulary coverage, license, and memory needs. Keep external downloads explicit in a lab rather than making them an invisible prerequisite for reading the chapter.
 
+::: {.callout-warning}
+## Common misconceptions: embeddings
+- **Dense does not mean meaningful.** Which words end up close depends on the data and objective.
+- **Related does not mean synonymous.** “Hot” and “cold” share contexts.
+- **A tidy plot or a low reconstruction error is not evidence of good semantics.** A rank-$d$ SVD always reconstructs better as $d$ grows, and a 2D plot hides most of the structure.
+- **A “negative” sample is not an impossible pair.** It is a word drawn by frequency, and it may well be a plausible context.
+- **Skip-gram and negative-sampling losses are not perplexities.** They do not score left-to-right sentences.
+:::
+
 ## Evaluating embeddings and connecting to neural language models
 
-Nearest neighbors, similarity judgments, and analogy questions are **intrinsic** checks. They are useful diagnostics but can reward different kinds of association. Inspect failures as well as appealing examples, and compare results over many words and frequency ranges.
+Nearest neighbors, similarity judgments, and analogy questions are **intrinsic** checks. They are quick diagnostics; look at failures as well as good examples, across many words and frequency ranges.
 
-An **extrinsic** check measures usefulness in a downstream task, such as classification. Keep the train/validation/test split fixed and compare with a simple baseline. If comparing embeddings, hold the downstream model and training budget as constant as possible. Good-looking neighbors do not establish better downstream performance, and a downstream improvement may depend on the task rather than a universal notion of semantic quality.
+An **extrinsic** check measures usefulness in a downstream task, such as classification. Fix the train/validation/test split, compare with a simple baseline, and keep the downstream model and training budget the same when comparing embeddings. Good-looking neighbors do not guarantee better downstream results.
 
 An embedding lookup alone does not define a language model. To predict the next token, we still need a function that combines context vectors into a state $h_t$, then produces vocabulary scores:
 
@@ -527,27 +702,40 @@ The next chapter develops the neural-network components of this construction. La
 
 Download [the complete Chapter 1 notebook](../notebooks/01-language-modeling.ipynb). It follows the worked examples and adds Gensim training. Use the core course environment from [Getting Started](../setup.qmd); no GPU, pretrained-model download, or API key is required.
 
-1. **Chain rule versus assumption.** Write the exact chain-rule factors for “the students opened their books.” Then write the bigram approximation. Identify where information is discarded.
-2. **Loss and perplexity.** Model A assigns probabilities $(0.8,0.2)$ to two observed tokens; model B assigns $(0.4,0.4)$. Compare average NLL and perplexity. What does this show about the geometric mean?
-3. **Token weighting.** One sentence has two scored tokens with mean loss 1; another has eight with mean loss 3. Compute token-weighted loss and the mean of sentence means. Which corresponds to @eq-nll?
-4. **Smoothing.** From the classroom corpus, calculate $p(I\mid Sam)$ before and after add-one smoothing. Explain where the added probability mass comes from.
-5. **Unknown words.** Design a training-only vocabulary rule and `<unk>` mapping. Explain why smoothing alone cannot assign meaningful distinct probabilities to every unseen string.
-6. **Context conventions.** Rebuild the co-occurrence matrix with radius two. Explain the changes in total event count and symmetry. What would change with a left-only window?
-7. **PPMI and SVD.** Verify PPMI for `(I, like)` by hand. Compare ranks 1, 2, and 3 using reconstruction error. Why is lower reconstruction error not sufficient evidence of better semantics?
-8. **Geometry.** Give two nonzero vectors with cosine similarity 1 but very different dot products with a fixed query. Explain when this distinction matters.
-9. **Prediction direction.** Explain why a bidirectional skip-gram training pair cannot automatically be interpreted as an autoregressive next-token example.
-10. **Negative sampling.** Increase one negative score in the worked example while holding all other scores fixed. Predict the effect on the loss, then verify it. Why does “negative” not necessarily mean “impossible”?
-11. **Static versus contextual.** Propose an evaluation set that distinguishes whether an embedding system handles the two senses of “bank.” What can a single static vector accomplish?
-12. **Graduate extension.** For $s=u^\top v$, derive the gradients of $-\log\sigma(s)$ and $-\log\sigma(-s)$ with respect to $v$. Use them to explain how the positive and negative updates move the vectors.
+Questions are marked **Core**, **Stretch**, or **Graduate**. Answers are at the end of the list.
+
+1. **Chain rule versus assumption.** (Core) Write the exact chain-rule factors for “the students opened their books.” Then write the bigram approximation. Identify where information is discarded.
+2. **Loss and perplexity.** (Core) Model A assigns probabilities $(0.8,0.2)$ to two observed tokens; model B assigns $(0.4,0.4)$. Compare average NLL and perplexity. What does this show about the geometric mean?
+3. **Token weighting.** (Core) One sentence has two scored tokens with mean loss 1; another has eight with mean loss 3. Compute token-weighted loss and the mean of sentence means. Which corresponds to @eq-nll?
+4. **Smoothing.** (Core) From the classroom corpus, calculate $p(I\mid Sam)$ before and after add-one smoothing. Explain where the added probability mass comes from.
+5. **Unknown words.** (Core) Design a training-only vocabulary rule and `<unk>` mapping. Explain why smoothing alone cannot assign meaningful distinct probabilities to every unseen string.
+6. **Context conventions.** (Stretch) Rebuild the co-occurrence matrix with radius two. Explain the changes in total event count and symmetry. What would change with a left-only window?
+7. **PPMI and SVD.** (Core) Verify PPMI for `(I, like)` by hand. Compare ranks 1, 2, and 3 using reconstruction error. Why is lower reconstruction error not sufficient evidence of better semantics?
+8. **Geometry.** (Core) Give two nonzero vectors with cosine similarity 1 but very different dot products with a fixed query. Explain when this distinction matters.
+9. **Prediction direction.** (Core) Explain why a bidirectional skip-gram training pair cannot automatically be interpreted as an autoregressive next-token example.
+10. **Negative sampling.** (Stretch) Increase one negative score in the worked example while holding all other scores fixed. Predict the effect on the loss, then verify it. Why does “negative” not necessarily mean “impossible”?
+11. **Static versus contextual.** (Stretch) Propose an evaluation set that distinguishes whether an embedding system handles the two senses of “bank.” What can a single static vector accomplish?
+12. **Gradients.** (Graduate) For $s=u^\top v$, derive the gradients of $-\log\sigma(s)$ and $-\log\sigma(-s)$ with respect to $v$. Use them to explain how the positive and negative updates move the vectors.
 
 ::: {.callout-tip collapse="true"}
-## Selected self-checks
-For Question 2, both products are $0.16$, so both perplexities equal $2.5$, despite different probability allocations. For Question 3, token-weighted loss is $(2\cdot1+8\cdot3)/10=2.6$, whereas the mean of means is 2. For Question 4, the unsmoothed probability is $1/2$ and the add-one probability is $2/13$. For Question 12, the positive gradient is $(\sigma(s)-1)u$ and the negative gradient is $\sigma(s)u$.
+## Answers
+1. Exactly: $p(\text{the}\mid\texttt{<s>})\,p(\text{students}\mid\texttt{<s>},\text{the})\,p(\text{opened}\mid\ldots,\text{students})\,p(\text{their}\mid\ldots,\text{opened})\,p(\text{books}\mid\ldots,\text{their})\,p(\texttt{</s>}\mid\ldots,\text{books})$, where each “…” is the full prefix. The bigram version keeps only the previous token: $p(\text{the}\mid\texttt{<s>})\,p(\text{students}\mid\text{the})\,p(\text{opened}\mid\text{students})\,p(\text{their}\mid\text{opened})\,p(\text{books}\mid\text{their})\,p(\texttt{</s>}\mid\text{books})$. Everything before the previous token is discarded; for example, “books” is predicted from “their” alone, without “students opened.”
+2. Both products are $0.16$, so both average NLLs are $-\tfrac12\log 0.16\approx0.916$ and both perplexities are $0.16^{-1/2}=2.5$. Perplexity depends only on the geometric mean of the observed-token probabilities, not on how probability is spread across positions.
+3. Token-weighted loss is $(2\cdot1+8\cdot3)/10=2.6$; the mean of sentence means is $(1+3)/2=2$. @eq-nll is the token-weighted version.
+4. “Sam” is followed once by “I” and once by `</s>`, so the unsmoothed probability is $1/2$. With add-one smoothing and $V=11$, it is $(1+1)/(2+11)=2/13$. The added mass comes from the seen transitions out of “Sam,” which each lose some probability so that the unseen ones can get $1/13$ each.
+5. Example rule: keep words that appear at least twice in the training data and map every other word, in training and in test, to `<unk>`. The vocabulary is fixed from training data only. Smoothing then gives every unseen word the same `<unk>` probability, so it cannot tell a plausible new word from a random string; distinguishing them needs subword or character-level information.
+6. With radius two, the total rises from $14$ to $22$ events: each sentence adds its distance-two pairs, counted in both directions. The matrix stays symmetric, because every pair is still counted once from each side. A left-only window counts each pair once (the right word as target, the left word as context), so the matrix is no longer symmetric and the total halves.
+7. $\operatorname{PMI}(I,like)=\log\frac{2\cdot14}{3\cdot4}=\log\frac{7}{3}\approx0.847$, and PPMI is the same because it is positive. Relative reconstruction errors are about $0.880$, $0.741$, and $0.598$ for ranks 1, 2, and 3. Error always falls as rank grows, because the SVD gives the best approximation at each rank; that measures fit to this matrix, including its noise, not whether nearby words are meaningfully related.
+8. With query $q=(1,0)$, the vectors $(1,0)$ and $(5,0)$ both have cosine $1$ but dot products $1$ and $5$. It matters whenever dot products are used as scores, such as softmax logits: longer vectors, often for frequent words, get higher scores regardless of direction.
+9. An autoregressive example predicts $w_t$ from the whole prefix $w_{<t}$. A skip-gram pair predicts one context word, which may be to the left, from the center word alone. The pair (deep, like) even predicts a word that comes earlier in the sentence.
+10. Raising the first negative score from $-0.45$ to $0.55$ increases its term $\log(1+e^{s})$, so the total loss rises from about $1.410$ to about $1.923$. Negatives are drawn by frequency without checking whether they could appear in context, so a sampled “negative” can be a perfectly plausible pair.
+11. One design: sentences that use “bank” in each sense (“river bank,” “bank account”), with the task of matching each occurrence to the right sense or to related words such as “water” or “money.” A static vector gives the same answer for both senses, so it can at best favor the more common sense; a contextual model can separate them.
+12. $\nabla_v[-\log\sigma(s)]=(\sigma(s)-1)u$ and $\nabla_v[-\log\sigma(-s)]=\sigma(s)u$. A gradient step on the positive term moves $v$ toward $u$ (raising $s$), most strongly when $\sigma(s)$ is small; a step on a negative term moves $v$ away from $u$ (lowering $s$), most strongly when $\sigma(s)$ is large.
 :::
 
 ## References and provenance {.unnumbered}
 
-This chapter follows Lizhen Shi's STAT 359 Lecture 2, *Language Modeling*, and Lecture 3, *Distributional Semantics and Word Embeddings*. The lectures acknowledge Stanford CS224N. Administrative slides and historical environment instructions have been replaced by the current course setup guide. Exposition, executable examples, and exercises have been expanded for independent reading; probability conventions and qualifications are explicit throughout.
+Some examples are adapted from Stanford's CS224N course. The original papers for the embedding methods are:
 
 - Mikolov, T., Sutskever, I., Chen, K., Corrado, G., and Dean, J. (2013). [Distributed Representations of Words and Phrases and their Compositionality](https://arxiv.org/abs/1310.4546).
 - Pennington, J., Socher, R., and Manning, C. D. (2014). [GloVe: Global Vectors for Word Representation](https://aclanthology.org/D14-1162/).

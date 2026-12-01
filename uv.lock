@@ -2035,6 +2035,7 @@ apps = [
 ]
 book = [
     { name = "jupyter" },
+    { name = "matplotlib" },
     { name = "numpy" },
     { name = "pyyaml" },
 ]
@@ -2074,6 +2075,7 @@ apps = [
 ]
 book = [
     { name = "jupyter", specifier = ">=1.1,<2" },
+    { name = "matplotlib", specifier = "==3.10.3" },
     { name = "numpy", specifier = "==1.26.4" },
     { name = "pyyaml", specifier = ">=6,<7" },
 ]

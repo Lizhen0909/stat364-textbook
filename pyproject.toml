@@ -14,7 +14,7 @@ dependencies = [
 [dependency-groups]
 apps = ["httpx[socks]>=0.28.1,<0.29", "sentence-transformers==4.1.0", "langchain==0.3.26", "langchain-ollama==0.3.3"]
 viz = ["seaborn==0.13.2", "plotly==6.2.0", "umap-learn==0.5.7", "torchsummary==1.5.1", "tensorboard==2.19.0"]
-book = ["numpy==1.26.4", "jupyter>=1.1,<2", "PyYAML>=6,<7"]
+book = ["numpy==1.26.4", "matplotlib==3.10.3", "jupyter>=1.1,<2", "PyYAML>=6,<7"]
 
 [tool.uv]
 package = false
