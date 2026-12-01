@@ -67,3 +67,6 @@ figure.diagram figcaption { margin-top: 0.6rem; font-size: 0.9rem; color: var(--
 .dg .line.em-line { stroke: var(--bs-link-color, rgb(var(--bs-primary-rgb))); }
 .dg .head { fill: var(--bs-secondary-color, #6c757d); }
 .dg .head.em-head { fill: var(--bs-link-color, rgb(var(--bs-primary-rgb))); }
+
+/* Plots from code cells: never wider than the text column. */
+main.content .cell-output-display img { max-width: 100%; height: auto; }

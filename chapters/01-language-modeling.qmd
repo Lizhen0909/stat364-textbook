@@ -145,6 +145,26 @@ Average over **scored tokens**, not simply over sentences. A mean of sentence me
 Suppose the model assigns probabilities $0.5$, $0.25$, and $0.125$ to three observed target tokens. These are probabilities at **different positions**, not three entries in one probability distribution; they need not sum to one.
 
 ```{python}
+#| include: false
+# Shared plot styling: transparent backgrounds and gray text work on light and dark pages.
+import matplotlib.pyplot as plt
+
+GRAY, BLUE, ORANGE, GREEN = "#808080", "#4e79a7", "#f28e2b", "#59a14f"
+
+def tidy(ax):
+    ax.figure.patch.set_alpha(0)
+    ax.patch.set_alpha(0)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(GRAY)
+    ax.tick_params(colors=GRAY)
+    ax.xaxis.label.set_color(GRAY)
+    ax.yaxis.label.set_color(GRAY)
+    ax.title.set_color(GRAY)
+```
+
+```{python}
 #| label: nll-example
 import numpy as np
 
@@ -156,6 +176,25 @@ print(f"Sequence probability: {sequence_probability:.6f}")
 print(f"Mean NLL: {mean_nll:.6f} nats")
 print(f"Perplexity: {perplexity:.3f}")
 assert np.isclose(perplexity, 4.0)
+```
+
+```{python}
+#| label: fig-nll-curve
+#| fig-cap: "Loss for one observed token. Each halving of the probability adds the same amount, log 2 ≈ 0.69, to the loss."
+#| fig-alt: "Curve of minus log p for p from 0.01 to 1, with points at p = 0.5, 0.25, and 0.125 and a dashed line at the mean loss log 4."
+#| code-fold: true
+grid = np.linspace(0.01, 1, 300)
+fig, ax = plt.subplots(figsize=(5.5, 3.2))
+ax.plot(grid, -np.log(grid), color=BLUE)
+ax.scatter(correct_probabilities, -np.log(correct_probabilities), color=ORANGE, zorder=3)
+for q in correct_probabilities:
+    ax.annotate(f"p = {q:g}", (q, -np.log(q)), xytext=(8, 2), textcoords="offset points", color=GRAY)
+ax.axhline(mean_nll, color=ORANGE, linestyle="--", linewidth=1)
+ax.annotate("mean NLL = log 4", (0.62, mean_nll), xytext=(0, 5), textcoords="offset points", color=ORANGE)
+ax.set_xlabel("probability given to the observed token")
+ax.set_ylabel("loss  −log p")
+tidy(ax)
+plt.show()
 ```
 
 The sequence probability is $1/64$, the average loss is $\log 4$, and perplexity is $4$. Perplexity is the inverse geometric mean of the probabilities assigned to the observed tokens:
@@ -205,6 +244,23 @@ for token, probability in zip(["books", "laptops", "minds"], probabilities):
     print(f"{token}: {probability:.3f}")
 assert np.isclose(probabilities.sum(), 1.0)
 assert np.allclose(softmax(logits + 100), probabilities)
+```
+
+```{python}
+#| label: fig-softmax
+#| fig-cap: "Softmax keeps the order of the logits and turns them into probabilities that sum to one."
+#| fig-alt: "Two bar charts. Left: logits 2.0, 1.0, 0.1 for books, laptops, minds. Right: probabilities 0.66, 0.24, 0.10."
+#| code-fold: true
+tokens = ["books", "laptops", "minds"]
+fig, axes = plt.subplots(1, 2, figsize=(7, 2.8))
+for ax, values, color, title in [(axes[0], logits, GRAY, "logits $z$"), (axes[1], probabilities, BLUE, "softmax$(z)$")]:
+    bars = ax.bar(tokens, values, color=color)
+    ax.bar_label(bars, fmt="%.2f", color=GRAY, padding=2)
+    ax.set_title(title)
+    ax.set_ylim(0, max(values) * 1.25)
+    tidy(ax)
+plt.tight_layout()
+plt.show()
 ```
 
 These are invented logits over a three-token vocabulary. Real vocabularies contain many more possibilities. In training code, a library's cross-entropy function typically accepts logits and uses a stable log-sum-exp computation; computing tiny probabilities first and then taking their logarithms can be less stable.
@@ -273,6 +329,39 @@ assert np.isclose(np.prod(values), 1 / 9)
 
 The exact product is $(2/3)(2/3)(1/2)(1/2)=1/9$. Keep exact fractions until the final step; rounding every conditional probability first changes the result slightly.
 
+```{=html}
+<figure class="diagram">
+<div class="diagram-scroll">
+<svg class="dg" viewBox="0 0 628 162" role="img" aria-labelledby="ch1b-t ch1b-d">
+<title id="ch1b-t">Bigram chain for I am Sam</title>
+<desc id="ch1b-d">The tokens start, I, am, Sam, end, linked by arrows labeled with bigram probabilities 2/3, 2/3, 1/2, and 1/2, whose product is 1/9.</desc>
+<rect class="box dashed" x="8" y="34" width="84" height="48" rx="10"/>
+<text class="mono" x="50.0" y="63" text-anchor="middle">&lt;s&gt;</text>
+<rect class="box" x="140" y="34" width="84" height="48" rx="10"/>
+<text class="title" x="182.0" y="63" text-anchor="middle">I</text>
+<rect class="box" x="272" y="34" width="84" height="48" rx="10"/>
+<text class="title" x="314.0" y="63" text-anchor="middle">am</text>
+<rect class="box" x="404" y="34" width="84" height="48" rx="10"/>
+<text class="title" x="446.0" y="63" text-anchor="middle">Sam</text>
+<rect class="box" x="536" y="34" width="84" height="48" rx="10"/>
+<text class="mono" x="578.0" y="63" text-anchor="middle">&lt;/s&gt;</text>
+<line class="line em-line" x1="96" y1="58" x2="126" y2="58"/><polygon class="head em-head" points="136,58 124,52 124,64"/>
+<text class="mono em" x="116.0" y="48" text-anchor="middle">2/3</text>
+<line class="line em-line" x1="228" y1="58" x2="258" y2="58"/><polygon class="head em-head" points="268,58 256,52 256,64"/>
+<text class="mono em" x="248.0" y="48" text-anchor="middle">2/3</text>
+<line class="line em-line" x1="360" y1="58" x2="390" y2="58"/><polygon class="head em-head" points="400,58 388,52 388,64"/>
+<text class="mono em" x="380.0" y="48" text-anchor="middle">1/2</text>
+<line class="line em-line" x1="492" y1="58" x2="522" y2="58"/><polygon class="head em-head" points="532,58 520,52 520,64"/>
+<text class="mono em" x="512.0" y="48" text-anchor="middle">1/2</text>
+<text class="muted" x="50.0" y="104" text-anchor="middle">context only</text>
+<text class="muted" x="578.0" y="104" text-anchor="middle">end of sentence</text>
+<text x="314" y="146" text-anchor="middle" style="font-size:15px">P(I am Sam) = 2/3 × 2/3 × 1/2 × 1/2 = <tspan class="em">1/9</tspan></text>
+</svg>
+</div>
+<figcaption>Each arrow is one bigram probability estimated from counts; the sentence probability is their product.</figcaption>
+</figure>
+```
+
 ### Unseen events and smoothing
 
 The corpus contains no “Sam am” transition, so its unsmoothed probability is zero. One zero transition makes the whole sentence probability zero and its negative log-likelihood infinite. Absence from a small corpus is not evidence that a sequence is impossible.
@@ -290,6 +379,25 @@ print("Unsmoothed P(am | Sam):", bigram_probability("Sam", "am"))
 print("Smoothed P(am | Sam):", bigram_probability("Sam", "am", alpha=1))
 row = [bigram_probability("Sam", word, alpha=1) for word in vocabulary]
 assert np.isclose(sum(row), 1.0)
+```
+
+```{python}
+#| label: fig-smoothing
+#| fig-cap: "Add-one smoothing takes probability from the two seen successors of “Sam” and spreads it over the nine unseen ones."
+#| fig-alt: "Grouped bars over the 11-word vocabulary. Unsmoothed: 0.5 for I and </s>, zero elsewhere. Add-one: 2/13 for I and </s>, 1/13 for every other word."
+#| code-fold: true
+unsmoothed = [bigram_probability("Sam", word) for word in vocabulary]
+positions = np.arange(len(vocabulary))
+fig, ax = plt.subplots(figsize=(7.5, 3))
+ax.bar(positions - 0.2, unsmoothed, width=0.4, color=GRAY, label="unsmoothed")
+ax.bar(positions + 0.2, row, width=0.4, color=BLUE, label="add-one")
+ax.set_xticks(positions, vocabulary, rotation=45, ha="right")
+ax.set_ylabel("P(word | Sam)")
+legend = ax.legend(frameon=False, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.0))
+for text in legend.get_texts():
+    text.set_color(GRAY)
+tidy(ax)
+plt.show()
 ```
 
 Here $V=11$, giving $\widehat p_1(am\mid Sam)=1/13$. Smoothing moves some probability from seen transitions to unseen ones. Add-one smoothing is easy to follow but gives too much probability to unseen events when the vocabulary is large; backoff and interpolation methods do better and are beyond this chapter.
@@ -310,6 +418,34 @@ Using the unsmoothed counts from the three-sentence corpus, what is $\widehat p(
 For vocabulary size $V$, a dense n-gram table has $V^{n-1}$ contexts and $V$ possible targets, or $V^n$ cells. With $V=10{,}000$, the dense bigram table has $10^8$ cells and the trigram table has $10^{12}$. Sparse storage avoids allocating every possible cell, but the underlying data problem remains: longer contexts occur less frequently, making estimates unreliable.
 
 A short context also misses dependencies. In “The computer that we moved into the room yesterday crashed,” the main subject and verb are separated by several tokens. Expanding $n$ helps only until the dependency exceeds the new window, while increasing the number of contexts to estimate.
+
+```{=html}
+<figure class="diagram">
+<div class="diagram-scroll">
+<svg class="dg" viewBox="0 0 760 180" role="img" aria-labelledby="ch1d-t ch1d-d">
+<title id="ch1d-t">Long-range dependency versus an n-gram window</title>
+<desc id="ch1d-d">In the sentence The computer that we moved into the room yesterday crashed, an arc links computer to crashed, eight tokens apart. A dashed box around room yesterday shows the only context a trigram model uses to predict crashed.</desc>
+<path class="line em-line" d="M116 82 Q412.0 -6 708 82"/>
+<polygon class="head em-head" points="708,90 701,78 713,80"/>
+<text class="small em" style="font-size:15px" x="412.0" y="30" text-anchor="middle">subject and verb, 8 tokens apart</text>
+<rect class="optional" x="526" y="92" width="154" height="34" rx="8"/>
+<text class="" x="42" y="114" text-anchor="middle" style="font-size:17px">The</text>
+<text class="title em" x="116" y="114" text-anchor="middle" style="font-size:17px">computer</text>
+<text class="" x="190" y="114" text-anchor="middle" style="font-size:17px">that</text>
+<text class="" x="264" y="114" text-anchor="middle" style="font-size:17px">we</text>
+<text class="" x="338" y="114" text-anchor="middle" style="font-size:17px">moved</text>
+<text class="" x="412" y="114" text-anchor="middle" style="font-size:17px">into</text>
+<text class="" x="486" y="114" text-anchor="middle" style="font-size:17px">the</text>
+<text class="" x="560" y="114" text-anchor="middle" style="font-size:17px">room</text>
+<text class="" x="634" y="114" text-anchor="middle" style="font-size:17px">yesterday</text>
+<text class="title em" x="708" y="114" text-anchor="middle" style="font-size:17px">crashed</text>
+<text class="muted" style="font-size:15px" x="603.0" y="150" text-anchor="middle">a trigram model sees only these two words</text>
+<text class="muted" style="font-size:15px" x="603.0" y="168" text-anchor="middle">when it predicts “crashed”</text>
+</svg>
+</div>
+<figcaption>Whether “crashed” agrees with its subject depends on a word far outside any small n-gram window.</figcaption>
+</figure>
+```
 
 Finally, independently estimated counts do not automatically transfer evidence between related words. Observing “the pot is boiling” does not directly increase the estimated probability of “the kettle is boiling.” Smoothing can help unseen events, but ordinary count smoothing does not itself learn that pots and kettles occur in similar situations.
 
@@ -336,6 +472,86 @@ $$
 In code, this is a row lookup, `E[word_id]`; we never build the one-hot vector. Information is spread across all $d$ coordinates, so a single coordinate is usually not a readable feature such as “royalty.”
 
 Dense vectors let a model share what it learns across related words. Which words end up close together is decided by the training data and objective.
+
+```{=html}
+<figure class="diagram">
+<div class="diagram-scroll">
+<svg class="dg" viewBox="0 0 680 220" role="img" aria-labelledby="ch1e-t ch1e-d">
+<title id="ch1e-t">One-hot vectors versus dense embeddings</title>
+<desc id="ch1e-d">Left: one-hot vectors of length 6 for pot, kettle, and laptop; every pair has cosine 0. Right: illustrative dense 3-dimensional vectors where pot and kettle have cosine 0.98 and pot and laptop have cosine minus 0.11.</desc>
+<text class="title" x="20" y="30">One-hot vectors (V = 6)</text>
+<text x="20" y="71">pot</text>
+<rect class="box" x="90" y="52" width="26" height="26" rx="4"/>
+<text class="mono" x="103" y="70" text-anchor="middle">0</text>
+<rect class="accent" x="120" y="52" width="26" height="26" rx="4"/>
+<text class="mono" x="133" y="70" text-anchor="middle">1</text>
+<rect class="box" x="150" y="52" width="26" height="26" rx="4"/>
+<text class="mono" x="163" y="70" text-anchor="middle">0</text>
+<rect class="box" x="180" y="52" width="26" height="26" rx="4"/>
+<text class="mono" x="193" y="70" text-anchor="middle">0</text>
+<rect class="box" x="210" y="52" width="26" height="26" rx="4"/>
+<text class="mono" x="223" y="70" text-anchor="middle">0</text>
+<rect class="box" x="240" y="52" width="26" height="26" rx="4"/>
+<text class="mono" x="253" y="70" text-anchor="middle">0</text>
+<text x="20" y="111">kettle</text>
+<rect class="box" x="90" y="92" width="26" height="26" rx="4"/>
+<text class="mono" x="103" y="110" text-anchor="middle">0</text>
+<rect class="box" x="120" y="92" width="26" height="26" rx="4"/>
+<text class="mono" x="133" y="110" text-anchor="middle">0</text>
+<rect class="accent" x="150" y="92" width="26" height="26" rx="4"/>
+<text class="mono" x="163" y="110" text-anchor="middle">1</text>
+<rect class="box" x="180" y="92" width="26" height="26" rx="4"/>
+<text class="mono" x="193" y="110" text-anchor="middle">0</text>
+<rect class="box" x="210" y="92" width="26" height="26" rx="4"/>
+<text class="mono" x="223" y="110" text-anchor="middle">0</text>
+<rect class="box" x="240" y="92" width="26" height="26" rx="4"/>
+<text class="mono" x="253" y="110" text-anchor="middle">0</text>
+<text x="20" y="151">laptop</text>
+<rect class="box" x="90" y="132" width="26" height="26" rx="4"/>
+<text class="mono" x="103" y="150" text-anchor="middle">0</text>
+<rect class="box" x="120" y="132" width="26" height="26" rx="4"/>
+<text class="mono" x="133" y="150" text-anchor="middle">0</text>
+<rect class="box" x="150" y="132" width="26" height="26" rx="4"/>
+<text class="mono" x="163" y="150" text-anchor="middle">0</text>
+<rect class="box" x="180" y="132" width="26" height="26" rx="4"/>
+<text class="mono" x="193" y="150" text-anchor="middle">0</text>
+<rect class="accent" x="210" y="132" width="26" height="26" rx="4"/>
+<text class="mono" x="223" y="150" text-anchor="middle">1</text>
+<rect class="box" x="240" y="132" width="26" height="26" rx="4"/>
+<text class="mono" x="253" y="150" text-anchor="middle">0</text>
+<text class="muted" x="20" y="190">Every pair has cosine 0:</text>
+<text class="muted" x="20" y="208">pot is as far from kettle as from laptop</text>
+<line class="line" x1="290" y1="112" x2="368" y2="112"/><polygon class="head" points="378,112 366,106 366,118"/>
+<text class="mono" x="330" y="100" text-anchor="middle">E[word_id]</text>
+<text class="title" x="400" y="30">Dense embeddings (d = 3)</text>
+<text x="400" y="71">pot</text>
+<rect class="box" x="470" y="52" width="56" height="26" rx="4"/>
+<text class="mono" x="498" y="70" text-anchor="middle">+0.8</text>
+<rect class="box" x="532" y="52" width="56" height="26" rx="4"/>
+<text class="mono" x="560" y="70" text-anchor="middle">+0.1</text>
+<rect class="box" x="594" y="52" width="56" height="26" rx="4"/>
+<text class="mono" x="622" y="70" text-anchor="middle">+0.5</text>
+<text x="400" y="111">kettle</text>
+<rect class="box" x="470" y="92" width="56" height="26" rx="4"/>
+<text class="mono" x="498" y="110" text-anchor="middle">+0.7</text>
+<rect class="box" x="532" y="92" width="56" height="26" rx="4"/>
+<text class="mono" x="560" y="110" text-anchor="middle">+0.2</text>
+<rect class="box" x="594" y="92" width="56" height="26" rx="4"/>
+<text class="mono" x="622" y="110" text-anchor="middle">+0.6</text>
+<text x="400" y="151">laptop</text>
+<rect class="box" x="470" y="132" width="56" height="26" rx="4"/>
+<text class="mono" x="498" y="150" text-anchor="middle">-0.3</text>
+<rect class="box" x="532" y="132" width="56" height="26" rx="4"/>
+<text class="mono" x="560" y="150" text-anchor="middle">+0.9</text>
+<rect class="box" x="594" y="132" width="56" height="26" rx="4"/>
+<text class="mono" x="622" y="150" text-anchor="middle">+0.1</text>
+<text class="small em" x="400" y="190">cos(pot, kettle) = 0.98</text>
+<text class="small" x="400" y="208">cos(pot, laptop) = −0.11</text>
+</svg>
+</div>
+<figcaption>One-hot vectors treat every pair of words alike; learned dense vectors can place related words close together. The dense values here are illustrative.</figcaption>
+</figure>
+```
 
 ### The distributional hypothesis
 
@@ -367,6 +583,23 @@ a = np.array([1.0, 1.0])
 b = np.array([3.0, 4.0])
 print("Dot products:", query @ a, query @ b)
 print("Cosines:", round(cosine(query, a), 3), round(cosine(query, b), 3))
+```
+
+```{python}
+#| label: fig-cosine-dot
+#| fig-cap: "b has the larger dot product with the query because it is longer; a has the larger cosine because it points closer to the query."
+#| fig-alt: "Three arrows from the origin: query (1, 0), a (1, 1), and b (3, 4), each labeled with its dot product and cosine with the query."
+#| code-fold: true
+fig, ax = plt.subplots(figsize=(4.6, 4.2))
+for vector, name, color in [(query, "query", GRAY), (a, "a", BLUE), (b, "b", ORANGE)]:
+    ax.annotate("", xy=vector, xytext=(0, 0), arrowprops=dict(arrowstyle="-|>", color=color, lw=2))
+    label = name if name == "query" else f"{name}: dot {query @ vector:g}, cos {cosine(query, vector):.2f}"
+    ax.annotate(label, vector, xytext=(6, 4), textcoords="offset points", color=color)
+ax.set_xlim(-0.2, 4.8)
+ax.set_ylim(-0.4, 4.6)
+ax.set_aspect("equal")
+tidy(ax)
+plt.show()
 ```
 
 Dot product ranks $b$ higher because $b$ is longer; cosine ranks $a$ higher because it points closer to the query. Which one you want depends on the task. Dot products are the usual scores inside training objectives, and cosine is the usual way to compare word vectors afterwards.
@@ -436,6 +669,26 @@ print("PPMI(I, like):", round(ppmi[i, j], 3))
 assert np.isfinite(ppmi).all()
 ```
 
+```{python}
+#| label: fig-ppmi
+#| fig-cap: "PPMI for the same corpus. Rare pairs such as (enjoy, flying) score higher than the frequent pair (I, like)."
+#| fig-alt: "Heatmap of PPMI values for the seven words. The largest values, about 1.95, are for enjoy–flying and deep–learning; I–like is 0.85."
+#| code-fold: true
+fig, ax = plt.subplots(figsize=(5.2, 4.4))
+ax.imshow(ppmi, cmap="Blues")
+ax.set_xticks(range(len(words)), words, rotation=45, ha="right")
+ax.set_yticks(range(len(words)), words)
+for r in range(len(words)):
+    for c in range(len(words)):
+        if ppmi[r, c] > 0:
+            ink = "white" if ppmi[r, c] > 0.6 * ppmi.max() else "#222222"
+            ax.text(c, r, f"{ppmi[r, c]:.2f}", ha="center", va="center", color=ink, fontsize=8)
+tidy(ax)
+for side in ("left", "bottom"):
+    ax.spines[side].set_visible(False)
+plt.show()
+```
+
 For `(I, like)`, $X_{ij}=2$, the row total is $3$, the column total is $4$, and $Z=14$. Thus PMI is $\log(28/12)\approx0.847$. PMI highlights pairs that co-occur more than their individual frequencies predict, but rare pairs can get large scores from very little evidence.
 
 ::: {.callout-tip}
@@ -475,25 +728,19 @@ A dense SVD is fine for seven words. For a real vocabulary, use sparse matrices 
 #| label: fig-svd-embeddings
 #| fig-cap: "Two-dimensional PPMI–SVD embeddings of the seven-word corpus."
 #| fig-alt: "Scatter plot. like, learning, and enjoy lie along dimension 1; I, deep, NLP, and flying lie along dimension 2."
-import matplotlib.pyplot as plt
-
+#| code-fold: true
 fig, ax = plt.subplots(figsize=(5.5, 4))
-fig.patch.set_alpha(0)   # transparent, so the plot suits light and dark pages
-ax.patch.set_alpha(0)
-gray = "#808080"
-ax.scatter(embeddings[:, 0], embeddings[:, 1], s=40, color="#4e79a7")
+ax.scatter(embeddings[:, 0], embeddings[:, 1], s=40, color=BLUE)
 # Some points nearly coincide, so move those labels apart.
 nudges = {"I": (-8, -4, "right"), "like": (-8, -4, "right"), "learning": (0, 8, "center")}
 for word, (x, y) in zip(words, embeddings):
     dx, dy, align = nudges.get(word, (8, 4, "left"))
-    ax.annotate(word, (x, y), xytext=(dx, dy), textcoords="offset points", ha=align, color=gray)
-ax.axhline(0, color=gray, linewidth=0.6)
-ax.axvline(0, color=gray, linewidth=0.6)
-ax.set_xlabel("Dimension 1", color=gray)
-ax.set_ylabel("Dimension 2", color=gray)
-ax.tick_params(colors=gray)
-for spine in ax.spines.values():
-    spine.set_color(gray)
+    ax.annotate(word, (x, y), xytext=(dx, dy), textcoords="offset points", ha=align, color=GRAY)
+ax.axhline(0, color=GRAY, linewidth=0.6)
+ax.axvline(0, color=GRAY, linewidth=0.6)
+ax.set_xlabel("Dimension 1")
+ax.set_ylabel("Dimension 2")
+tidy(ax)
 plt.show()
 ```
 
@@ -601,6 +848,32 @@ The sigmoid estimates a data-versus-noise classification quantity under the samp
 
 A common noise distribution is $P_n(w)\propto C(w)^{3/4}$. Relative to raw unigram frequencies, the exponent flattens the distribution: frequent words remain likely, but they dominate less. Relative to uniform sampling over word types, frequent words still receive more weight. These design choices are described by [Mikolov et al. (2013)](https://arxiv.org/abs/1310.4546).
 
+```{python}
+#| label: fig-noise
+#| fig-cap: "Sampling probabilities for four words with counts 1000, 100, 10, and 1. The 3/4 power gives rare words more chances than raw frequency does, while frequent words still lead."
+#| fig-alt: "Grouped bars on a log scale comparing raw unigram, count to the 3/4, and uniform sampling probabilities for four words."
+#| code-fold: true
+toy_counts = np.array([1000, 100, 10, 1])
+toy_words = ["the", "model", "kettle", "aardvark"]
+schemes = {
+    "unigram": toy_counts / toy_counts.sum(),
+    "count$^{3/4}$": toy_counts**0.75 / (toy_counts**0.75).sum(),
+    "uniform": np.full(4, 0.25),
+}
+positions = np.arange(4)
+fig, ax = plt.subplots(figsize=(6.5, 3))
+for k, ((name, probs), color) in enumerate(zip(schemes.items(), [GRAY, BLUE, GREEN])):
+    ax.bar(positions + (k - 1) * 0.27, probs, width=0.27, color=color, label=name)
+ax.set_yscale("log")
+ax.set_xticks(positions, toy_words)
+ax.set_ylabel("sampling probability")
+legend = ax.legend(frameon=False, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.0))
+for text in legend.get_texts():
+    text.set_color(GRAY)
+tidy(ax)
+plt.show()
+```
+
 #### Inspect one loss calculation
 
 The following uses invented vectors so that the positive and negative terms are visible. `logaddexp` evaluates the logistic losses stably.
@@ -670,6 +943,35 @@ The weighting function moderates the contribution of counts, and the biases capt
 Word2Vec also aggregates evidence across the corpus through repeated training; it does not ignore all corpus-wide information. The distinction is how that evidence enters its objective.
 
 Static embeddings give “bank” the same vector in “river bank” and “bank account.” A sequence model can transform the initial embedding into a context-dependent hidden representation. This is the connection to RNNs and transformers: the input lookup may be static, but the representation after processing the surrounding sequence need not be.
+
+```{=html}
+<figure class="diagram">
+<div class="diagram-scroll">
+<svg class="dg" viewBox="0 0 760 192" role="img" aria-labelledby="ch1f-t ch1f-d">
+<title id="ch1f-t">Static versus contextual representations of bank</title>
+<desc id="ch1f-d">Left: both sentences, sat by the river bank and opened a bank account, map to the same static vector v_bank. Right: a sequence model produces a different hidden vector for bank in each sentence.</desc>
+<text class="title" x="20" y="28">Static embedding</text>
+<text class="small" x="20" y="62">“sat by the river <tspan class="em">bank</tspan>”</text>
+<text class="small" x="20" y="132">“opened a <tspan class="em">bank</tspan> account”</text>
+<path class="line" d="M190 58 C230 58 230 92 262 94"/><polygon class="head" points="270,95 258,89 259,101"/>
+<path class="line" d="M190 128 C230 128 230 98 262 96"/>
+<rect class="accent" x="274" y="74" width="96" height="40" rx="10"/>
+<text class="mono" x="322" y="99" text-anchor="middle">v_bank</text>
+<text class="muted" x="20" y="176">one vector for both meanings</text>
+<line class="frame" x1="400" y1="16" x2="400" y2="184"/>
+<text class="title" x="424" y="28">Contextual (sequence model)</text>
+<text class="small" x="424" y="62">“sat by the river <tspan class="em">bank</tspan>”</text>
+<text class="small" x="424" y="132">“opened a <tspan class="em">bank</tspan> account”</text>
+<line class="line" x1="594" y1="58" x2="626" y2="58"/><polygon class="head" points="636,58 624,52 624,64"/>
+<line class="line" x1="594" y1="128" x2="626" y2="128"/><polygon class="head" points="636,128 624,122 624,134"/>
+<rect class="accent" x="640" y="38" width="104" height="40" rx="10"/><text class="mono" x="692" y="63" text-anchor="middle">h (river)</text>
+<rect class="accent" x="640" y="108" width="104" height="40" rx="10"/><text class="mono" x="692" y="133" text-anchor="middle">h (money)</text>
+<text class="muted" x="424" y="176">a different vector for each occurrence</text>
+</svg>
+</div>
+<figcaption>A static embedding gives “bank” one vector; a sequence model gives each occurrence its own.</figcaption>
+</figure>
+```
 
 Pretrained embeddings can save training effort. Before using them, check the training domain, language, casing, vocabulary coverage, license, and memory needs. Keep external downloads explicit in a lab rather than making them an invisible prerequisite for reading the chapter.
 
