@@ -65,7 +65,7 @@ jobs:
         run: uv lock --check --project environments/gpu
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish))
     needs: [build, environment-checks]
     runs-on: ubuntu-latest
     timeout-minutes: 10

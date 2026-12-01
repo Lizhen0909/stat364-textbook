@@ -6,7 +6,7 @@ This book connects the foundations of language modeling with fine-tuning, retrie
 
 ::: {.callout-note}
 ## Textbook under development
-This is an initial course-book scaffold. Chapter 1 contains a short worked example; Chapters 2–8 contain tentative learning objectives and outlines, not complete readings. Course requirements and deadlines will be confirmed in the syllabus.
+Chapter 1 now develops language modeling and word embeddings, with worked examples and a companion notebook. Chapters 2–8 contain tentative learning objectives and outlines, not complete readings. Course requirements and deadlines will be confirmed in the syllabus.
 :::
 
 ## Preparation

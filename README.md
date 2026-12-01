@@ -2,7 +2,7 @@
 
 Quarto textbook and uv-managed course environments for Lizhen Shi's large language models course at Northwestern University.
 
-**Content status:** Chapter 1 is a short starter section. Chapters 2–8 remain outlines. The environment and setup guide are ready for the validation described in [ENVIRONMENT_VALIDATION.md](ENVIRONMENT_VALIDATION.md).
+**Content status:** Chapter 1 is a full draft covering language modeling, n-grams, and word embeddings, based on the STAT 359 Lecture 2 and 3 slides. Chapters 2–8 remain outlines. The environment and setup guide are ready for the validation described in [ENVIRONMENT_VALIDATION.md](ENVIRONMENT_VALIDATION.md).
 
 ## Student setup
 
@@ -47,7 +47,7 @@ This book-only sync removes core-only packages from `.venv`; restore them with `
 
 Pushes and pull requests render the book and run core smoke checks on Linux, Windows, and Apple Silicon macOS. Linux also checks the optional groups. These checks do not test actual GPU hardware or external model services.
 
-To publish: set **Settings → Pages → Source: GitHub Actions**, then open **Actions → Build and publish textbook → Run workflow**, select `main`, and check **Publish to GitHub Pages**. Publishing waits for environment checks and the book build. Pushes validate but do not deploy automatically.
+To publish: set **Settings → Pages → Source: GitHub Actions**, then open **Actions → Build and publish textbook → Run workflow**, select `main`, and check **Publish to GitHub Pages**. Publishing waits for environment checks and the book build. Successful pushes to main now publish automatically after all checks pass; pull requests only validate. The manual publishing option remains available.
 
 Website: https://lizhen0909.github.io/stat364-textbook/
 
