@@ -15,7 +15,7 @@
 
 The automated check imports the requested packages, verifies NumPy/PyTorch interoperability, executes forward/backward on a randomly initialized tiny GPT-2 model, and trains a tiny Gensim embedding. It requires no downloaded models or credentials. Optional groups add import checks; they do not exercise an Ollama server or remote API.
 
-GitHub Actions runs the core checks on Linux x86-64, Windows x64, and macOS ARM (macos-14), plus optional groups on Linux. Consult the latest workflow result for the actual pass/fail status rather than assuming a configured job passed. The book job renders all chapters and checks local links/resources.
+GitHub Actions runs the core checks on Linux x86-64, Windows x64, and macOS ARM (macos-15), plus optional groups on Linux. Consult the latest workflow result for the actual pass/fail status rather than assuming a configured job passed. The book job renders all chapters and checks local links/resources.
 
 Local Jupyter kernel execution was blocked by this workspace’s network-interface restrictions. CI executes the verification notebook using a Python 3 kernel on each supported operating system; students select their registered STAT 364 kernel. The notebook reuses the same check function as CI.
 
